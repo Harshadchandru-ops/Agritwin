@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AgriTwin — Smart Advisory for Small &amp; Marginal Farmers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* ---- AgriTwin token system: emerald + cyan + dark navy, instrument-panel feel ---- */
+  --navy-950:#060b13;
+  --navy-900:#0a1120;
+  --navy-800:#0e1930;
+  --navy-700:#142140;
+  --navy-600:#1c2d4d;
+  --navy-500:#2a3f61;
+  --line:#1e2c47;
+  --line-soft:#16233b;
+
+  --emerald-500:#10b981;
+  --emerald-400:#34d399;
+  --emerald-300:#6ee7b7;
+  --emerald-glow:rgba(16,185,129,.35);
+
+  --cyan-500:#06b6d4;
+  --cyan-400:#22d3ee;
+  --cyan-300:#67e8f9;
+  --cyan-glow:rgba(34,211,238,.32);
+
+  --amber-400:#fbbf24;
+  --red-400:#f87171;
+  --red-500:#ef4444;
+
+  --ink-0:#eef4f4;
+  --ink-1:#c7d3d9;
+  --ink-2:#93a4ae;
+  --ink-3:#6c8290;
+
+  --radius-sm:8px;
+  --radius-md:14px;
+  --radius-lg:22px;
+
+  --font-display:'Space Grotesk',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+
+  --shadow-1:0 1px 0 rgba(255,255,255,.02) inset, 0 12px 30px -14px rgba(0,0,0,.6);
+}
+html[lang="ta"] body, html[lang="ta"] input, html[lang="ta"] textarea, html[lang="ta"] select, html[lang="ta"] button{font-family:'Noto Sans Tamil','Inter',system-ui,sans-serif;}
+html[lang="ml"] body, html[lang="ml"] input, html[lang="ml"] textarea, html[lang="ml"] select, html[lang="ml"] button{font-family:'Noto Sans Malayalam','Inter',system-ui,sans-serif;}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(1100px 620px at 84% -8%, rgba(34,211,238,.10), transparent 60%),
+    radial-gradient(900px 560px at -8% 12%, rgba(16,185,129,.10), transparent 55%),
+    var(--navy-950);
+  color:var(--ink-0);
+  font-family:var(--font-body);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--emerald-glow);color:#fff;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:var(--navy-900);}
+::-webkit-scrollbar-thumb{background:var(--navy-500);border-radius:8px;}
+a{color:inherit;text-decoration:none;}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;letter-spacing:.2px;}
+p{margin:0;}
+button{font-family:var(--font-body);cursor:pointer;}
+input,select,textarea{font-family:var(--font-body);}
+.mono{font-family:var(--font-mono);}
+.hidden{display:none !important;}
+.container{max-width:1240px;margin:0 auto;padding:0 24px;}
+
+/* ---------- reusable atoms ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 20px;border-radius:var(--radius-sm);border:1px solid transparent;
+  font-weight:600;font-size:14.5px;transition:transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
+  white-space:nowrap;
+}
+.btn:active{transform:translateY(1px);}
+.btn-primary{
+  background:linear-gradient(135deg,var(--emerald-500),var(--cyan-500));
+  color:#04140f;box-shadow:0 8px 24px -10px var(--emerald-glow);
+}
+.btn-primary:hover{box-shadow:0 10px 28px -8px var(--cyan-glow);}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--ink-1);}
+.btn-ghost:hover{border-color:var(--emerald-400);color:var(--ink-0);}
+.btn-soft{background:var(--navy-800);border-color:var(--line);color:var(--ink-0);}
+.btn-soft:hover{border-color:var(--cyan-400);}
+.btn-danger{background:rgba(239,68,68,.12);color:var(--red-400);border-color:rgba(239,68,68,.3);}
+.btn-block{width:100%;}
+.btn-sm{padding:8px 14px;font-size:13px;}
+
+.card{
+  background:linear-gradient(180deg,var(--navy-800),var(--navy-900));
+  border:1px solid var(--line);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-1);
+}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--ink-2);background:var(--navy-800);
+}
+.pill-emerald{color:var(--emerald-300);border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.08);}
+.pill-cyan{color:var(--cyan-300);border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.08);}
+.pill-amber{color:var(--amber-400);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08);}
+.pill-red{color:var(--red-400);border-color:rgba(239,68,68,.35);background:rgba(239,68,68,.08);}
+
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12.5px;color:var(--ink-2);margin-bottom:6px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;}
+.field input, .field select, .field textarea{
+  width:100%;background:var(--navy-900);border:1px solid var(--line);color:var(--ink-0);
+  padding:11px 13px;border-radius:var(--radius-sm);font-size:14.5px;outline:none;transition:border-color .15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus{border-color:var(--cyan-400);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.hint{font-size:12px;color:var(--ink-3);margin-top:5px;}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+@media(max-width:980px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}.field-row{grid-template-columns:1fr;}}
+
+.section-title{font-size:22px;font-weight:700;margin-bottom:4px;}
+.section-sub{color:var(--ink-2);font-size:14px;margin-bottom:22px;}
+
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#04140f;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-dots::after{content:'';animation:dots 1.2s steps(4,end) infinite;}
+@keyframes dots{0%{content:'';}25%{content:'.';}50%{content:'..';}75%{content:'...';}}
+
+.toast-wrap{position:fixed;top:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+.toast{background:var(--navy-800);border:1px solid var(--line);border-left:3px solid var(--emerald-400);
+  padding:12px 16px;border-radius:10px;font-size:13.5px;box-shadow:var(--shadow-1);min-width:240px;animation:slideIn .25s ease;}
+.toast.err{border-left-color:var(--red-500);}
+@keyframes slideIn{from{transform:translateX(30px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* ---------- brand / logo (signature mark: twin orbiting arcs) ---------- */
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{width:34px;height:34px;flex:none;}
+.brand-word{font-family:var(--font-display);font-weight:700;font-size:19px;letter-spacing:.3px;}
+.brand-word span{color:var(--emerald-400);}
+
+/* ---------- top nav (public) ---------- */
+.topnav{position:sticky;top:0;z-index:100;backdrop-filter:blur(10px);
+  background:rgba(6,11,19,.72);border-bottom:1px solid var(--line-soft);}
+.topnav-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;max-width:1240px;margin:0 auto;}
+.topnav-links{display:flex;gap:26px;align-items:center;}
+.topnav-links a{font-size:14px;color:var(--ink-2);font-weight:500;}
+.topnav-links a:hover{color:var(--ink-0);}
+.topnav-actions{display:flex;gap:10px;align-items:center;}
+.lang-switch{display:flex;background:var(--navy-800);border:1px solid var(--line);border-radius:999px;padding:3px;}
+.lang-switch button{border:none;background:transparent;color:var(--ink-3);font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;}
+.lang-switch button.active{background:linear-gradient(135deg,var(--emerald-500),var(--cyan-500));color:#04140f;}
+
+/* ---------- landing / hero ---------- */
+.hero{padding:78px 0 60px;}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center;}
+@media(max-width:980px){.hero-grid{grid-template-columns:1fr;}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--cyan-300);font-size:12.5px;font-weight:700;
+  letter-spacing:1.6px;text-transform:uppercase;margin-bottom:18px;}
+.eyebrow::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--emerald-400);box-shadow:0 0 0 4px var(--emerald-glow);}
+.hero h1{font-size:52px;line-height:1.06;font-weight:700;margin-bottom:18px;}
+@media(max-width:640px){.hero h1{font-size:34px;}}
+.hero h1 em{font-style:normal;background:linear-gradient(120deg,var(--emerald-400),var(--cyan-400));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero p.lead{font-size:16.5px;color:var(--ink-1);max-width:520px;margin-bottom:28px;line-height:1.65;}
+.hero-cta{display:flex;gap:12px;margin-bottom:34px;flex-wrap:wrap;}
+.hero-stats{display:flex;gap:28px;flex-wrap:wrap;}
+.hero-stat b{font-family:var(--font-mono);font-size:22px;display:block;color:var(--emerald-300);}
+.hero-stat span{font-size:12px;color:var(--ink-3);}
+
+.twin-viz{position:relative;aspect-ratio:1/1;max-width:460px;margin:0 auto;}
+.twin-ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--line);}
+.twin-ring.r2{inset:34px;border-color:rgba(34,211,238,.25);}
+.twin-ring.r3{inset:68px;border-color:rgba(16,185,129,.25);}
+.twin-core{position:absolute;inset:120px;border-radius:50%;
+  background:radial-gradient(circle at 32% 30%, rgba(34,211,238,.35), rgba(16,185,129,.15) 55%, transparent 75%);
+  border:1px solid rgba(110,231,183,.4);display:flex;align-items:center;justify-content:center;text-align:center;}
+.twin-core b{font-family:var(--font-mono);font-size:30px;color:var(--emerald-300);display:block;}
+.twin-core span{font-size:11px;color:var(--ink-2);}
+.orbit-dot{position:absolute;width:11px;height:11px;border-radius:50%;box-shadow:0 0 14px 2px currentColor;}
+.orbit-dot.d1{color:var(--emerald-400);background:var(--emerald-400);top:6%;left:48%;animation:orbit1 9s linear infinite;}
+.orbit-dot.d2{color:var(--cyan-400);background:var(--cyan-400);top:50%;left:2%;animation:orbit2 13s linear infinite;}
+@keyframes orbit1{from{transform:rotate(0deg) translateX(0) rotate(0deg);}to{transform:rotate(360deg) translateX(0) rotate(-360deg);}}
+.twin-ring{animation:spinSlow 40s linear infinite;}
+.twin-ring.r2{animation-duration:55s;animation-direction:reverse;}
+.twin-ring.r3{animation-duration:30s;}
+@keyframes spinSlow{to{transform:rotate(360deg);}}
+.twin-tag{position:absolute;background:var(--navy-800);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:11.5px;box-shadow:var(--shadow-1);}
+.twin-tag b{display:block;font-family:var(--font-mono);font-size:14px;color:var(--cyan-300);}
+.tag-a{top:2%;right:-4%;} .tag-b{bottom:8%;left:-8%;} .tag-c{bottom:-4%;right:10%;}
+
+.marquee{border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);padding:14px 0;overflow:hidden;background:var(--navy-900);}
+.marquee-track{display:flex;gap:46px;white-space:nowrap;animation:marquee 26s linear infinite;font-size:13px;color:var(--ink-3);}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+.section{padding:70px 0;}
+.feature-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
+@media(max-width:980px){.feature-strip{grid-template-columns:repeat(2,1fr);}}
+.fmini{padding:20px 16px;border-radius:16px;background:var(--navy-800);border:1px solid var(--line);transition:border-color .15s, transform .15s;}
+.fmini:hover{border-color:var(--emerald-400);transform:translateY(-3px);}
+.fmini .ico{width:36px;height:36px;margin-bottom:12px;}
+.fmini h4{font-size:14px;margin-bottom:5px;}
+.fmini p{font-size:12px;color:var(--ink-3);line-height:1.5;}
+
+.footer{border-top:1px solid var(--line-soft);padding:34px 0;color:var(--ink-3);font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+
+/* ---------- auth ---------- */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:30px;}
+.auth-card{width:420px;max-width:100%;padding:34px 32px;}
+.auth-tabs{display:flex;background:var(--navy-900);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:26px;}
+.auth-tabs button{flex:1;border:none;background:transparent;color:var(--ink-3);padding:9px;border-radius:8px;font-weight:600;font-size:13.5px;}
+.auth-tabs button.active{background:var(--navy-700);color:var(--ink-0);}
+.auth-foot{text-align:center;margin-top:16px;font-size:13px;color:var(--ink-3);}
+.err-msg{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--red-400);
+  font-size:13px;padding:9px 12px;border-radius:8px;margin-bottom:14px;}
+
+/* ---------- app shell (post-login) ---------- */
+.shell{display:grid;grid-template-columns:252px 1fr;min-height:100vh;}
+@media(max-width:900px){.shell{grid-template-columns:1fr;}.sidebar{position:fixed;left:-270px;top:0;bottom:0;z-index:200;transition:left .2s;}
+  .sidebar.open{left:0;} .mobile-menu-btn{display:flex !important;}}
+.sidebar{background:var(--navy-900);border-right:1px solid var(--line-soft);padding:20px 16px;display:flex;flex-direction:column;width:252px;}
+.sidebar-top{padding:8px 8px 22px;border-bottom:1px solid var(--line-soft);margin-bottom:16px;}
+.nav-group-label{font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--ink-3);margin:16px 8px 8px;font-weight:700;}
+.navlink{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:10px;color:var(--ink-2);font-size:13.5px;font-weight:500;margin-bottom:2px;}
+.navlink .ico{width:18px;height:18px;flex:none;opacity:.85;}
+.navlink:hover{background:var(--navy-800);color:var(--ink-0);}
+.navlink.active{background:linear-gradient(135deg, rgba(16,185,129,.16), rgba(34,211,238,.12));color:var(--ink-0);border:1px solid rgba(16,185,129,.3);}
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line-soft);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--emerald-500),var(--cyan-500));
+  display:flex;align-items:center;justify-content:center;font-weight:700;color:#04140f;font-size:14px;flex:none;}
+.user-chip .who b{display:block;font-size:13px;} .user-chip .who span{font-size:11px;color:var(--ink-3);}
+
+.mobile-menu-btn{display:none;position:fixed;top:14px;left:14px;z-index:210;background:var(--navy-800);border:1px solid var(--line);
+  border-radius:8px;width:38px;height:38px;align-items:center;justify-content:center;color:var(--ink-0);}
+.mobile-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:190;}
+.mobile-overlay.show{display:block;}
+
+.main{padding:26px 30px 60px;overflow-x:hidden;}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:14px;flex-wrap:wrap;}
+.topbar .crumbs{font-size:12.5px;color:var(--ink-3);}
+.topbar .crumbs b{color:var(--ink-1);}
+.vitals-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:24px;}
+.vital{flex:none;min-width:150px;padding:13px 15px;border-radius:12px;background:var(--navy-800);border:1px solid var(--line);}
+.vital .lbl{font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.vital .val{font-family:var(--font-mono);font-size:19px;font-weight:600;}
+.vital .val.good{color:var(--emerald-300);} .vital .val.warn{color:var(--amber-400);} .vital .val.bad{color:var(--red-400);}
+
+/* ---------- dashboard feature grid ---------- */
+.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+@media(max-width:980px){.tool-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:640px){.tool-grid{grid-template-columns:1fr;}}
+.tool-card{padding:22px;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s, border-color .15s;}
+.tool-card:hover{transform:translateY(-3px);border-color:var(--emerald-400);}
+.tool-card .num{position:absolute;top:14px;right:18px;font-family:var(--font-mono);font-size:12px;color:var(--ink-3);}
+.tool-card .ico-wrap{width:44px;height:44px;border-radius:12px;background:var(--navy-700);display:flex;align-items:center;justify-content:center;margin-bottom:14px;}
+.tool-card h3{font-size:15.5px;margin-bottom:6px;}
+.tool-card p{font-size:12.5px;color:var(--ink-3);line-height:1.5;margin-bottom:10px;}
+.tool-card .go{font-size:12px;font-weight:700;color:var(--emerald-300);display:inline-flex;align-items:center;gap:5px;}
+
+/* ---------- feature page shell ---------- */
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+.page-head h2{font-size:24px;margin-bottom:5px;}
+.page-head p{color:var(--ink-2);font-size:13.5px;max-width:640px;}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--ink-3);font-size:12.5px;margin-bottom:12px;font-weight:600;}
+.back-link:hover{color:var(--emerald-300);}
+.panel{padding:24px;}
+.panel + .panel{margin-top:18px;}
+.result-box{background:var(--navy-900);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:16px;}
+.result-box h4{font-size:13px;color:var(--cyan-300);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.result-body{font-size:14.5px;line-height:1.75;color:var(--ink-1);white-space:pre-wrap;}
+.metric-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:14px;}
+.metric{background:var(--navy-800);border:1px solid var(--line);border-radius:12px;padding:13px 14px;}
+.metric b{display:block;font-family:var(--font-mono);font-size:19px;}
+.metric span{font-size:11px;color:var(--ink-3);}
+
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.bar-row .lab{width:120px;font-size:12.5px;color:var(--ink-2);flex:none;}
+.bar-track{flex:1;height:9px;border-radius:6px;background:var(--navy-900);overflow:hidden;border:1px solid var(--line);}
+.bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--emerald-500),var(--cyan-400));}
+.bar-fill.risk{background:linear-gradient(90deg,var(--emerald-400),var(--amber-400),var(--red-500));}
+.bar-val{width:40px;text-align:right;font-family:var(--font-mono);font-size:12.5px;color:var(--ink-1);flex:none;}
+
+.chip-select{display:flex;flex-wrap:wrap;gap:8px;}
+.chip-opt{padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--ink-2);background:var(--navy-900);}
+.chip-opt.active{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(34,211,238,.18));border-color:var(--emerald-400);color:var(--ink-0);}
+
+/* crop selector visual */
+.crop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;}
+.crop-tile{padding:14px 8px;text-align:center;border-radius:14px;background:var(--navy-800);border:1px solid var(--line);}
+.crop-tile.active{border-color:var(--emerald-400);background:linear-gradient(180deg,rgba(16,185,129,.14),rgba(34,211,238,.08));}
+.crop-tile .em{font-size:26px;display:block;margin-bottom:6px;}
+.crop-tile .nm{font-size:11.5px;color:var(--ink-1);}
+
+/* camera / pest / disease pages */
+.cam-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:4/3;max-width:520px;}
+.cam-wrap video, .cam-wrap canvas, .cam-wrap img.cap{width:100%;height:100%;object-fit:cover;display:block;}
+.cam-frame{position:absolute;inset:14px;border:2px solid rgba(52,211,153,.55);border-radius:12px;pointer-events:none;}
+.cam-controls{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.scan-line{position:absolute;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan-300),transparent);
+  box-shadow:0 0 10px 2px var(--cyan-glow);animation:scan 1.8s ease-in-out infinite;}
+@keyframes scan{0%{top:14%;}50%{top:82%;}100%{top:14%;}}
+
+/* health map grid */
+.hmap{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;border-radius:12px;overflow:hidden;border:1px solid var(--line);}
+.hcell{aspect-ratio:1/1;}
+.hmap-legend{display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--ink-2);flex-wrap:wrap;}
+.hmap-legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+
+/* radar chart (risk) */
+.radar-wrap{display:flex;gap:26px;flex-wrap:wrap;align-items:center;}
+
+/* marketplace */
+.market-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;}
+.mcard{padding:16px;}
+.mcard .price{font-family:var(--font-mono);color:var(--emerald-300);font-size:18px;font-weight:700;}
+.mcard .meta{font-size:12px;color:var(--ink-3);margin:6px 0 10px;}
+.mcard .seller{font-size:11.5px;color:var(--ink-3);border-top:1px solid var(--line-soft);padding-top:9px;margin-top:9px;}
+
+/* voice assistant */
+.mic-btn{width:78px;height:78px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--emerald-500),var(--cyan-500));
+  display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 0 var(--emerald-glow);transition:box-shadow .2s;}
+.mic-btn.listening{animation:pulseMic 1.4s ease-in-out infinite;}
+@keyframes pulseMic{0%{box-shadow:0 0 0 0 var(--emerald-glow);}70%{box-shadow:0 0 0 22px rgba(16,185,129,0);}100%{box-shadow:0 0 0 0 rgba(16,185,129,0);}}
+.chat-log{display:flex;flex-direction:column;gap:12px;max-height:420px;overflow-y:auto;padding-right:4px;}
+.msg{max-width:80%;padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.6;}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--emerald-500),var(--cyan-500));color:#04140f;border-bottom-right-radius:4px;}
+.msg.ai{align-self:flex-start;background:var(--navy-800);border:1px solid var(--line);border-bottom-left-radius:4px;}
+
+/* decision score gauge */
+.gauge-wrap{display:flex;align-items:center;gap:30px;flex-wrap:wrap;}
+.gauge{position:relative;width:190px;height:190px;}
+.gauge svg{transform:rotate(-90deg);}
+.gauge-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.gauge-label b{font-family:var(--font-mono);font-size:38px;}
+.gauge-label span{font-size:11px;color:var(--ink-3);}
+
+/* settings */
+.kv-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line-soft);gap:14px;flex-wrap:wrap;}
+.kv-row:last-child{border-bottom:none;}
+.kv-row .k{font-size:13.5px;} .kv-row .d{font-size:12px;color:var(--ink-3);}
+
+.empty-state{text-align:center;padding:50px 20px;color:var(--ink-3);}
+.empty-state .ico{width:48px;height:48px;margin:0 auto 14px;opacity:.5;}
+table.dt{width:100%;border-collapse:collapse;font-size:13px;}
+table.dt th{text-align:left;color:var(--ink-3);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;padding:9px 10px;border-bottom:1px solid var(--line-soft);}
+table.dt td{padding:11px 10px;border-bottom:1px solid var(--line-soft);color:var(--ink-1);}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-wrap" id="toastWrap"></div>
+<script>
+/* =====================================================================
+   AgriTwin — Smart Advisory System for Small & Marginal Farmers
+   Single-file application. Persistence: localStorage (always on) with
+   optional two-way sync to a Google Sheet via a Google Apps Script
+   Web App bridge (configured on the Settings page). AI-backed features
+   call the Anthropic Messages API directly from the browser.
+   ===================================================================== */
+
+/* ---------------------------- constants ---------------------------- */
+const LS_USERS   = 'agritwin_users_v1';
+const LS_SESSION = 'agritwin_session_v1';
+const LS_FARMS   = 'agritwin_farms_v1';      // per-user farm profile & tool history
+const LS_MARKET  = 'agritwin_market_v1';     // shared marketplace listings
+const LS_SETTINGS= 'agritwin_settings_v1';   // app-level settings incl. gsheets url
+
+const CROPS = [
+  {id:'paddy', em:'🌾', en:'Paddy (Rice)', ta:'நெல்', ml:'നെല്ല്', water:'high', season:'kharif', soil:'clay/loam'},
+  {id:'sugarcane', em:'🎋', en:'Sugarcane', ta:'கரும்பு', ml:'കരിമ്പ്', water:'high', season:'year-round', soil:'loam'},
+  {id:'cotton', em:'☁️', en:'Cotton', ta:'பருத்தி', ml:'പരുത്തി', water:'medium', season:'kharif', soil:'black soil'},
+  {id:'groundnut', em:'🥜', en:'Groundnut', ta:'நிலக்கடலை', ml:'നിലക്കടല', water:'low', season:'rabi', soil:'sandy loam'},
+  {id:'maize', em:'🌽', en:'Maize', ta:'சோளம்', ml:'ചോളം', water:'medium', season:'kharif', soil:'loam'},
+  {id:'banana', em:'🍌', en:'Banana', ta:'வாழை', ml:'വാഴ', water:'high', season:'year-round', soil:'rich loam'},
+  {id:'tomato', em:'🍅', en:'Tomato', ta:'தக்காளி', ml:'തക്കാളി', water:'medium', season:'rabi', soil:'loam'},
+  {id:'chilli', em:'🌶️', en:'Chilli', ta:'மிளகாய்', ml:'മുളക്', water:'medium', season:'rabi', soil:'well-drained loam'},
+  {id:'turmeric', em:'🟡', en:'Turmeric', ta:'மஞ்சள்', ml:'മഞ്ഞൾ', water:'medium', season:'kharif', soil:'sandy loam'},
+  {id:'coconut', em:'🥥', en:'Coconut', ta:'தேங்காய்', ml:'തേങ്ങ', water:'medium', season:'year-round', soil:'sandy loam'},
+  {id:'brinjal', em:'🍆', en:'Brinjal', ta:'கத்தரிக்காய்', ml:'വഴുതന', water:'medium', season:'rabi', soil:'loam'},
+  {id:'okra', em:'🫛', en:'Okra (Ladies Finger)', ta:'வெண்டைக்காய்', ml:'വെണ്ടയ്ക്ക', water:'medium', season:'kharif', soil:'loam'},
+];
+
+const TOOLS = [
+  {id:'simulator', ico:'🧪', key:'toolSimulator'},
+  {id:'prediction', ico:'📈', key:'toolPrediction'},
+  {id:'disease', ico:'🩺', key:'toolDisease'},
+  {id:'water', ico:'💧', key:'toolWater'},
+  {id:'satellite', ico:'🛰️', key:'toolSatellite'},
+  {id:'profit', ico:'💰', key:'toolProfit'},
+  {id:'risk', ico:'🛡️', key:'toolRisk'},
+  {id:'voice', ico:'🎙️', key:'toolVoice'},
+  {id:'market', ico:'🛒', key:'toolMarket'},
+  {id:'score', ico:'🎯', key:'toolScore'},
+];
+
+/* ------------------------------ i18n -------------------------------- */
+const I18N = {
+en:{
+  appName:'AgriTwin', tagline:'Your farm, digitally twinned.',
+  navFeatures:'Features', navHow:'How it works', navAbout:'About', login:'Log in', signup:'Get started',
+  heroEyebrow:'Digital advisory for small & marginal farms',
+  heroTitle1:'Farm with a', heroTitle2:'digital twin', heroTitle3:'of your land.',
+  heroLead:'AgriTwin mirrors your field — soil, water, weather and market — into one dashboard, so every decision is backed by data instead of guesswork.',
+  heroCtaPrimary:'Create free account', heroCtaSecondary:'I already have an account',
+  statFarmers:'farmers modelled', statCrops:'crop profiles', statTools:'advisory tools', statLang:'languages',
+  featuresTitle:'Ten tools, one dashboard', featuresSub:'Every module below runs live from your own farm data — nothing here is a placeholder screen.',
+  footerRights:'Built for small & marginal farmers.',
+  loginTitle:'Welcome back', loginSub:'Log in to your farm dashboard',
+  signupTitle:'Create your account', signupSub:'Set up your digital twin in under a minute',
+  fullName:'Full name', phone:'Phone number', email:'Email address', password:'Password', confirmPassword:'Confirm password',
+  village:'Village / Town', farmSize:'Farm size (acres)',
+  loginBtn:'Log in', signupBtn:'Create account',
+  noAccount:"Don't have an account?", haveAccount:'Already have an account?',
+  switchToSignup:'Sign up', switchToLogin:'Log in',
+  dashboard:'Dashboard', cropSelector:'Crop Selector', pestDetector:'Pest Detector (Camera)', marketplace:'Marketplace', settings:'Settings', logout:'Log out',
+  advisoryTools:'Advisory Tools', quickTools:'Quick Tools', account:'Account',
+  welcomeBack:'Welcome back', yourFarmToday:"Here's your farm's snapshot for today.",
+  activeCrop:'Active crop', farmHealth:'Farm health', waterStatus:'Water status', riskLevel:'Risk level', decisionScore:'Decision score',
+  openTool:'Open tool', selectCrop:'Select crop', current:'Current',
+  chooseYourCrop:'Choose your crop', chooseYourCropSub:'This sets defaults across the simulator, water optimizer and profit predictor.',
+  save:'Save', cancel:'Cancel', run:'Run', analyze:'Analyze', capture:'Capture photo', retake:'Retake', startCamera:'Start camera', stopCamera:'Stop camera',
+  thinking:'AgriTwin AI is thinking', post:'Post listing', delete:'Delete', contactSeller:'Contact seller', noListings:'No listings yet — be the first to post.',
+  gsheetsUrl:'Google Sheet sync URL (Apps Script Web App)', gsheetsHint:'Paste your deployed Apps Script Web App URL to mirror your data into Google Sheets. Leave blank to store locally only.',
+  language:'Language', profile:'Profile', dangerZone:'Danger zone', clearData:'Clear all local data',
+},
+ta:{
+  appName:'AgriTwin', tagline:'உங்கள் பண்ணை, டிஜிட்டல் இரட்டையாக.',
+  navFeatures:'அம்சங்கள்', navHow:'எப்படி செயல்படுகிறது', navAbout:'எங்களை பற்றி', login:'உள்நுழைய', signup:'தொடங்குங்கள்',
+  heroEyebrow:'சிறு மற்றும் குறு விவசாயிகளுக்கான டிஜிட்டல் ஆலோசனை',
+  heroTitle1:'உங்கள் நிலத்தின்', heroTitle2:'டிஜிட்டல் இரட்டையுடன்', heroTitle3:'விவசாயம் செய்யுங்கள்.',
+  heroLead:'மண், நீர், வானிலை மற்றும் சந்தை தரவுகளை ஒரே டாஷ்போர்டில் கொண்டு வருகிறது AgriTwin — ஒவ்வொரு முடிவும் தரவுகளின் அடிப்படையில்.',
+  heroCtaPrimary:'இலவச கணக்கு உருவாக்குங்கள்', heroCtaSecondary:'ஏற்கனவே கணக்கு உள்ளது',
+  statFarmers:'விவசாயிகள் மாதிரி', statCrops:'பயிர் விவரங்கள்', statTools:'ஆலோசனை கருவிகள்', statLang:'மொழிகள்',
+  featuresTitle:'பத்து கருவிகள், ஒரே டாஷ்போர்டு', featuresSub:'கீழே உள்ள ஒவ்வொரு அம்சமும் உங்கள் சொந்த பண்ணை தரவுகளிலிருந்து நேரடியாக இயங்குகிறது.',
+  footerRights:'சிறு மற்றும் குறு விவசாயிகளுக்காக உருவாக்கப்பட்டது.',
+  loginTitle:'மீண்டும் வருக', loginSub:'உங்கள் பண்ணை டாஷ்போர்டுக்கு உள்நுழையவும்',
+  signupTitle:'உங்கள் கணக்கை உருவாக்குங்கள்', signupSub:'ஒரு நிமிடத்திற்குள் உங்கள் டிஜிட்டல் இரட்டையை அமைக்கவும்',
+  fullName:'முழு பெயர்', phone:'தொலைபேசி எண்', email:'மின்னஞ்சல் முகவரி', password:'கடவுச்சொல்', confirmPassword:'கடவுச்சொல்லை உறுதிப்படுத்தவும்',
+  village:'கிராமம் / ஊர்', farmSize:'பண்ணை அளவு (ஏக்கர்)',
+  loginBtn:'உள்நுழைய', signupBtn:'கணக்கை உருவாக்கு',
+  noAccount:'கணக்கு இல்லையா?', haveAccount:'ஏற்கனவே கணக்கு உள்ளதா?',
+  switchToSignup:'பதிவு செய்யவும்', switchToLogin:'உள்நுழைய',
+  dashboard:'டாஷ்போர்டு', cropSelector:'பயிர் தேர்வு', pestDetector:'பூச்சி கண்டறிதல் (கேமரா)', marketplace:'சந்தை', settings:'அமைப்புகள்', logout:'வெளியேறு',
+  advisoryTools:'ஆலோசனை கருவிகள்', quickTools:'விரைவு கருவிகள்', account:'கணக்கு',
+  welcomeBack:'மீண்டும் வருக', yourFarmToday:'இன்றைய உங்கள் பண்ணையின் சுருக்கம்.',
+  activeCrop:'தற்போதைய பயிர்', farmHealth:'பண்ணை ஆரோக்கியம்', waterStatus:'நீர் நிலை', riskLevel:'ஆபத்து நிலை', decisionScore:'முடிவு மதிப்பெண்',
+  openTool:'கருவியை திற', selectCrop:'பயிர் தேர்வு செய்', current:'தற்போதைய',
+  chooseYourCrop:'உங்கள் பயிரை தேர்வு செய்யவும்', chooseYourCropSub:'இது சிமுலேட்டர், நீர் மேம்படுத்தி மற்றும் லாப கணிப்பானில் இயல்புநிலையாக அமையும்.',
+  save:'சேமி', cancel:'ரத்து', run:'இயக்கு', analyze:'பகுப்பாய்வு செய்', capture:'படம் எடு', retake:'மீண்டும் எடு', startCamera:'கேமராவை தொடங்கு', stopCamera:'கேமராவை நிறுத்து',
+  thinking:'AgriTwin AI யோசிக்கிறது', post:'பதிவிடு', delete:'நீக்கு', contactSeller:'விற்பனையாளரை தொடர்பு கொள்ளுங்கள்', noListings:'இதுவரை பதிவுகள் இல்லை — முதலில் பதிவிடுங்கள்.',
+  gsheetsUrl:'Google Sheet சிங்க் URL (Apps Script Web App)', gsheetsHint:'உங்கள் தரவை Google Sheets இல் பிரதிபலிக்க, டிப்ளாய் செய்யப்பட்ட Apps Script URL-ஐ ஒட்டவும். வெறுமையாக விட்டால் local-ல் மட்டும் சேமிக்கப்படும்.',
+  language:'மொழி', profile:'சுயவிவரம்', dangerZone:'எச்சரிக்கை மண்டலம்', clearData:'அனைத்து local தரவையும் அழி',
+},
+ml:{
+  appName:'AgriTwin', tagline:'നിങ്ങളുടെ കൃഷിയിടം, ഡിജിറ്റൽ ഇരട്ടയായി.',
+  navFeatures:'സവിശേഷതകൾ', navHow:'എങ്ങനെ പ്രവർത്തിക്കുന്നു', navAbout:'ഞങ്ങളെക്കുറിച്ച്', login:'ലോഗിൻ', signup:'ആരംഭിക്കുക',
+  heroEyebrow:'ചെറുകിട-നാമമാത്ര കർഷകർക്കുള്ള ഡിജിറ്റൽ ഉപദേശം',
+  heroTitle1:'നിങ്ങളുടെ ഭൂമിയുടെ', heroTitle2:'ഡിജിറ്റൽ ഇരട്ടയുമായി', heroTitle3:'കൃഷി ചെയ്യൂ.',
+  heroLead:'മണ്ണ്, ജലം, കാലാവസ്ഥ, വിപണി എന്നിവ ഒരു ഡാഷ്‌ബോർഡിലേക്ക് AgriTwin കൊണ്ടുവരുന്നു — ഓരോ തീരുമാനവും ഡാറ്റയുടെ അടിസ്ഥാനത്തിൽ.',
+  heroCtaPrimary:'സൗജന്യ അക്കൗണ്ട് ഉണ്ടാക്കുക', heroCtaSecondary:'എനിക്ക് അക്കൗണ്ട് ഉണ്ട്',
+  statFarmers:'കർഷകർ മോഡൽ ചെയ്തു', statCrops:'വിള പ്രൊഫൈലുകൾ', statTools:'ഉപദേശക ഉപകരണങ്ങൾ', statLang:'ഭാഷകൾ',
+  featuresTitle:'പത്ത് ഉപകരണങ്ങൾ, ഒരു ഡാഷ്‌ബോർഡ്', featuresSub:'താഴെയുള്ള ഓരോ മൊഡ്യൂളും നിങ്ങളുടെ സ്വന്തം ഫാം ഡാറ്റയിൽ നിന്ന് തത്സമയം പ്രവർത്തിക്കുന്നു.',
+  footerRights:'ചെറുകിട-നാമമാത്ര കർഷകർക്കായി നിർമ്മിച്ചത്.',
+  loginTitle:'തിരികെ സ്വാഗതം', loginSub:'നിങ്ങളുടെ ഫാം ഡാഷ്‌ബോർഡിലേക്ക് ലോഗിൻ ചെയ്യുക',
+  signupTitle:'നിങ്ങളുടെ അക്കൗണ്ട് ഉണ്ടാക്കുക', signupSub:'ഒരു മിനിറ്റിനുള്ളിൽ നിങ്ങളുടെ ഡിജിറ്റൽ ഇരട്ട സജ്ജമാക്കുക',
+  fullName:'മുഴുവൻ പേര്', phone:'ഫോൺ നമ്പർ', email:'ഇമെയിൽ വിലാസം', password:'പാസ്‌വേഡ്', confirmPassword:'പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക',
+  village:'ഗ്രാമം / നഗരം', farmSize:'ഫാം വലുപ്പം (ഏക്കർ)',
+  loginBtn:'ലോഗിൻ', signupBtn:'അക്കൗണ്ട് ഉണ്ടാക്കുക',
+  noAccount:'അക്കൗണ്ട് ഇല്ലേ?', haveAccount:'ഇതിനകം അക്കൗണ്ട് ഉണ്ടോ?',
+  switchToSignup:'സൈൻ അപ്പ് ചെയ്യുക', switchToLogin:'ലോഗിൻ ചെയ്യുക',
+  dashboard:'ഡാഷ്‌ബോർഡ്', cropSelector:'വിള തിരഞ്ഞെടുപ്പ്', pestDetector:'കീട കണ്ടെത്തൽ (ക്യാമറ)', marketplace:'മാർക്കറ്റ്', settings:'ക്രമീകരണങ്ങൾ', logout:'ലോഗൗട്ട്',
+  advisoryTools:'ഉപദേശക ഉപകരണങ്ങൾ', quickTools:'ദ്രുത ഉപകരണങ്ങൾ', account:'അക്കൗണ്ട്',
+  welcomeBack:'തിരികെ സ്വാഗതം', yourFarmToday:'ഇന്നത്തെ നിങ്ങളുടെ ഫാമിന്റെ സ്നാപ്പ്ഷോട്ട്.',
+  activeCrop:'സജീവ വിള', farmHealth:'ഫാം ആരോഗ്യം', waterStatus:'ജല നില', riskLevel:'അപകടസാധ്യത നില', decisionScore:'തീരുമാന സ്കോർ',
+  openTool:'ഉപകരണം തുറക്കുക', selectCrop:'വിള തിരഞ്ഞെടുക്കുക', current:'നിലവിലുള്ളത്',
+  chooseYourCrop:'നിങ്ങളുടെ വിള തിരഞ്ഞെടുക്കുക', chooseYourCropSub:'ഇത് സിമുലേറ്റർ, ജല ഒപ്റ്റിമൈസർ, ലാഭ പ്രവചനം എന്നിവയിൽ ഡിഫോൾട്ട് ആയി സജ്ജമാക്കും.',
+  save:'സേവ് ചെയ്യുക', cancel:'റദ്ദാക്കുക', run:'പ്രവർത്തിപ്പിക്കുക', analyze:'വിശകലനം ചെയ്യുക', capture:'ഫോട്ടോ എടുക്കുക', retake:'വീണ്ടും എടുക്കുക', startCamera:'ക്യാമറ ആരംഭിക്കുക', stopCamera:'ക്യാമറ നിർത്തുക',
+  thinking:'AgriTwin AI ചിന്തിക്കുന്നു', post:'ലിസ്റ്റിംഗ് പോസ്റ്റ് ചെയ്യുക', delete:'ഇല്ലാതാക്കുക', contactSeller:'വിൽപ്പനക്കാരനെ ബന്ധപ്പെടുക', noListings:'ഇതുവരെ ലിസ്റ്റിംഗുകൾ ഇല്ല — ആദ്യം പോസ്റ്റ് ചെയ്യൂ.',
+  gsheetsUrl:'Google Sheet സിങ്ക് URL (Apps Script Web App)', gsheetsHint:'നിങ്ങളുടെ ഡാറ്റ Google Sheets-ലേക്ക് സിങ്ക് ചെയ്യാൻ, ഡിപ്ലോയ് ചെയ്ത Apps Script URL പേസ്റ്റ് ചെയ്യുക. ശൂന്യമായി വിട്ടാൽ ലോക്കലായി മാത്രം സൂക്ഷിക്കും.',
+  language:'ഭാഷ', profile:'പ്രൊഫൈൽ', dangerZone:'അപകട മേഖല', clearData:'എല്ലാ ലോക്കൽ ഡാറ്റയും മായ്ക്കുക',
+}
+};
+const TOOL_META = {
+  simulator:{en:['AI Farm Simulator','Simulate a full crop cycle before you plant it.'],ta:['AI பண்ணை சிமுலேட்டர்','நடவு செய்வதற்கு முன் முழு பயிர் சுழற்சியை உருவகப்படுத்துங்கள்.'],ml:['AI ഫാം സിമുലേറ്റർ','നടുന്നതിന് മുമ്പ് വിള ചക്രം സിമുലേറ്റ് ചെയ്യുക.']},
+  prediction:{en:['Future Farm Prediction','Forecast next season’s outlook from your history.'],ta:['எதிர்கால பண்ணை கணிப்பு','உங்கள் வரலாற்றிலிருந்து அடுத்த பருவத்தை கணிக்கவும்.'],ml:['ഭാവി ഫാം പ്രവചനം','നിങ്ങളുടെ ചരിത്രത്തിൽ നിന്ന് അടുത്ത സീസൺ പ്രവചിക്കുക.']},
+  disease:{en:['Early Disease Prediction','Scan a leaf photo for early signs of disease.'],ta:['ஆரம்பகால நோய் கணிப்பு','நோயின் ஆரம்ப அறிகுறிகளுக்கு இலை புகைப்படத்தை ஸ்கேன் செய்யவும்.'],ml:['നേരത്തെയുള്ള രോഗ പ്രവചനം','ഇലയുടെ ഫോട്ടോ സ്കാൻ ചെയ്യുക.']},
+  water:{en:['AI Water Optimizer','Right amount of water, at the right time.'],ta:['AI நீர் மேம்படுத்தி','சரியான நேரத்தில் சரியான அளவு நீர்.'],ml:['AI ജല ഒപ്റ്റിമൈസർ','ശരിയായ സമയത്ത് ശരിയായ അളവ് വെള്ളം.']},
+  satellite:{en:['Satellite Crop Health Map','Pixel-level health mapping from a field photo.'],ta:['செயற்கைக்கோள் பயிர் ஆரோக்கிய வரைபடம்','வயல் புகைப்படத்திலிருந்து ஆரோக்கிய வரைபடம்.'],ml:['സാറ്റലൈറ്റ് വിള ആരോഗ്യ മാപ്പ്','ഫോട്ടോയിൽ നിന്നുള്ള ആരോഗ്യ മാപ്പിംഗ്.']},
+  profit:{en:['Profit Predictor','Model your costs, yield and margin before harvest.'],ta:['லாப கணிப்பான்','அறுவடைக்கு முன் செலவு, விளைச்சல் மற்றும் லாபத்தை மாதிரி செய்யுங்கள்.'],ml:['ലാഭ പ്രവചനം','വിളവെടുപ്പിന് മുമ്പ് ചെലവും ലാഭവും മോഡൽ ചെയ്യുക.']},
+  risk:{en:['Farm Risk Radar','Five-axis view of weather, pest, market & water risk.'],ta:['பண்ணை ஆபத்து ரேடார்','வானிலை, பூச்சி, சந்தை, நீர் ஆபத்தின் 5-அச்சு காட்சி.'],ml:['ഫാം റിസ്ക് റഡാർ','കാലാവസ്ഥ, കീടം, വിപണി, ജല റിസ്കിന്റെ കാഴ്ച.']},
+  voice:{en:['Voice + Local Language Farmer AI','Talk to your advisor in Tamil, Malayalam or English.'],ta:['குரல் + உள்ளூர் மொழி விவசாய AI','தமிழ், மலையாளம் அல்லது ஆங்கிலத்தில் பேசுங்கள்.'],ml:['വോയ്സ് + പ്രാദേശിക ഭാഷ കർഷക AI','തമിഴ്, മലയാളം, ഇംഗ്ലീഷ് എന്നിവയിൽ സംസാരിക്കുക.']},
+  market:{en:['Smart Crop Marketplace','Buy and sell produce directly, no middlemen.'],ta:['ஸ்மார்ட் பயிர் சந்தை','இடைத்தரகர் இல்லாமல் நேரடியாக விற்பனை.'],ml:['സ്മാർട്ട് വിള മാർക്കറ്റ്പ്ലേസ്','ഇടനിലക്കാരില്ലാതെ നേരിട്ട് വിൽക്കുക.']},
+  score:{en:['Farm Decision Score','One composite score for how farm-ready you are.'],ta:['பண்ணை முடிவு மதிப்பெண்','உங்கள் பண்ணை தயார்நிலைக்கான ஒரு மதிப்பெண்.'],ml:['ഫാം തീരുമാന സ്കോർ','നിങ്ങളുടെ ഫാം സന്നദ്ധതയുടെ സ്കോർ.']},
+};
+function t(k){ return (I18N[STATE.lang] && I18N[STATE.lang][k]) || I18N.en[k] || k; }
+function toolLabel(id){ const m=TOOL_META[id]; return (m[STATE.lang]||m.en)[0]; }
+function toolDesc(id){ const m=TOOL_META[id]; return (m[STATE.lang]||m.en)[1]; }
+
+/* ------------------------------ state -------------------------------- */
+const STATE = {
+  lang: localStorage.getItem('agritwin_lang') || 'en',
+  route: location.hash || '#/',
+  user: null,
+  camStream: null,
+};
+
+/* --------------------------- storage utils ---------------------------- */
+function loadJSON(key, fallback){ try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; } }
+function saveJSON(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+function uid(){ return 'u_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
+function simpleHash(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0; } return 'h'+h.toString(36); }
+
+function getUsers(){ return loadJSON(LS_USERS, []); }
+function setUsers(u){ saveJSON(LS_USERS, u); }
+function getSettings(){ return loadJSON(LS_SETTINGS, {gsheetsUrl:''}); }
+function setSettings(s){ saveJSON(LS_SETTINGS, s); }
+function getAllFarms(){ return loadJSON(LS_FARMS, {}); }
+function getFarm(userId){
+  const all = getAllFarms();
+  if(!all[userId]){
+    all[userId] = { activeCrop:'paddy', area:1, soilType:'loam', history:{}, toolLog:[] };
+    saveJSON(LS_FARMS, all);
+  }
+  return all[userId];
+}
+function saveFarm(userId, farm){ const all = getAllFarms(); all[userId]=farm; saveJSON(LS_FARMS, all); }
+function getMarket(){ return loadJSON(LS_MARKET, []); }
+function setMarket(v){ saveJSON(LS_MARKET, v); }
+
+/* ------------------------- google sheets bridge ------------------------ */
+/* AgriTwin stores everything locally by default (works fully offline).
+   If a Google Apps Script Web App URL is configured on Settings, every
+   write (signup, tool run, marketplace post) is ALSO POSTed there, so
+   the connected Google Sheet acts as the durable, shareable database.
+   Deploy this Apps Script bound to a Sheet, as a Web App, "Anyone" access:
+
+   function doPost(e){
+     const body = JSON.parse(e.postData.contents);
+     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(body.sheet)
+                || SpreadsheetApp.getActiveSpreadsheet().insertSheet(body.sheet);
+     sh.appendRow([new Date(), JSON.stringify(body.data)]);
+     return ContentService.createTextOutput(JSON.stringify({ok:true}))
+            .setMimeType(ContentService.MimeType.JSON);
+   }
+*/
+function gsheetSync(sheet, data){
+  const url = getSettings().gsheetsUrl;
+  if(!url) return;
+  fetch(url, {
+    method:'POST', mode:'no-cors',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({sheet, data})
+  }).catch(()=>{ /* fail silently: local copy is always the source of truth */ });
+}
+
+/* ------------------------------ toast ---------------------------------- */
+function toast(msg, isErr){
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast' + (isErr?' err':'');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }, 3400);
+}
+
+/* --------------------------- Anthropic API helpers ---------------------- */
+const LANG_NAME = {en:'English', ta:'Tamil', ml:'Malayalam'};
+async function callClaude(userText, opts){
+  opts = opts || {};
+  const sys = opts.system || '';
+  const content = opts.imageBase64
+    ? [
+        {type:'image', source:{type:'base64', media_type: opts.imageMediaType || 'image/jpeg', data: opts.imageBase64}},
+        {type:'text', text:userText}
+      ]
+    : userText;
+  const messages = [{role:'user', content}];
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model:'claude-sonnet-4-6',
+      max_tokens:1000,
+      system: sys,
+      messages
+    })
+  });
+  if(!res.ok){ throw new Error('AI request failed ('+res.status+')'); }
+  const data = await res.json();
+  const textBlock = (data.content||[]).find(b=>b.type==='text');
+  return textBlock ? textBlock.text : '';
+}
+function extractJSON(text){
+  try{ return JSON.parse(text); }catch(e){}
+  const m = text.match(/\{[\s\S]*\}/);
+  if(m){ try{ return JSON.parse(m[0]); }catch(e){} }
+  return null;
+}
+/* ============================== ROUTER ================================= */
+window.addEventListener('hashchange', ()=>{ STATE.route = location.hash || '#/'; render(); });
+
+function currentSession(){ return loadJSON(LS_SESSION, null); }
+function requireAuth(){
+  const s = currentSession();
+  if(!s){ location.hash = '#/login'; return null; }
+  const users = getUsers();
+  const u = users.find(x=>x.id===s.userId);
+  if(!u){ localStorage.removeItem(LS_SESSION); location.hash = '#/login'; return null; }
+  STATE.user = u;
+  return u;
+}
+function go(hash){ location.hash = hash; }
+
+function render(){
+  const app = document.getElementById('app');
+  let route = STATE.route.replace('#','') || '/';
+  document.documentElement.lang = STATE.lang;
+
+  if(route === '/' || route === ''){ app.innerHTML = LandingPage(); wireLanding(); return; }
+  if(route === '/login'){ app.innerHTML = AuthPage('login'); wireAuth('login'); return; }
+  if(route === '/signup'){ app.innerHTML = AuthPage('signup'); wireAuth('signup'); return; }
+
+  // everything below requires auth
+  const u = requireAuth();
+  if(!u) return;
+  const farm = getFarm(u.id);
+
+  if(route === '/dashboard'){ app.innerHTML = Shell('dashboard', DashboardPage(u, farm)); wireShell(); wireDashboard(); return; }
+  if(route === '/crop'){ app.innerHTML = Shell('crop', CropSelectorPage(farm)); wireShell(); wireCropSelector(); return; }
+  if(route === '/pest'){ app.innerHTML = Shell('pest', PestDetectorPage()); wireShell(); wirePestDetector(); return; }
+  if(route === '/market'){ app.innerHTML = Shell('market', MarketplacePage(u)); wireShell(); wireMarketplace(); return; }
+  if(route === '/settings'){ app.innerHTML = Shell('settings', SettingsPage(u)); wireShell(); wireSettings(); return; }
+  if(route.startsWith('/tool/')){
+    const toolId = route.split('/')[2];
+    if(!TOOLS.find(x=>x.id===toolId)){ app.innerHTML = Shell('dashboard', DashboardPage(u,farm)); wireShell(); wireDashboard(); return; }
+    app.innerHTML = Shell(toolId, ToolPageShell(toolId));
+    wireShell();
+    mountTool(toolId, u, farm);
+    return;
+  }
+  app.innerHTML = Shell('dashboard', DashboardPage(u, farm));
+  wireShell(); wireDashboard();
+}
+
+function setLang(l){ STATE.lang = l; localStorage.setItem('agritwin_lang', l); render(); }
+
+/* ============================ ICONS (inline svg) ========================= */
+const ICO = {
+  logo:`<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="url(#g1)" stroke-width="2"/><circle cx="20" cy="20" r="11" stroke="#22d3ee" stroke-width="1.4" opacity=".6"/><circle cx="20" cy="20" r="5" fill="url(#g1)"/><defs><linearGradient id="g1" x1="2" y1="2" x2="38" y2="38"><stop stop-color="#10b981"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg>`,
+  grid:`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+  leaf:`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20c8-1 14-7 15-15-8 1-14 7-15 15Z"/><path d="M5 19c3-3 6-6 10-10"/></svg>`,
+  cam:`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.6-3h4.8L16 7"/><circle cx="12" cy="13.5" r="3.4"/></svg>`,
+  cart:`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.6a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg>`,
+  gear:`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2h-4l-.5 2a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.5 2h4l.5-2a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4Z"/></svg>`,
+  out:`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>`,
+  menu:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`,
+  arrow:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+};
+
+/* ============================ LANDING PAGE =============================== */
+function LandingPage(){
+  return `
+  <div class="topnav">
+    <div class="topnav-inner">
+      <div class="brand">${ICO.logo}<span class="brand-word">Agri<span>Twin</span></span></div>
+      <div class="topnav-links" style="display:flex" id="topnavLinks">
+        <a href="#features-sec">${t('navFeatures')}</a>
+        <a href="#how-sec">${t('navHow')}</a>
+      </div>
+      <div class="topnav-actions">
+        ${LangSwitch()}
+        <a class="btn btn-ghost btn-sm" href="#/login">${t('login')}</a>
+        <a class="btn btn-primary btn-sm" href="#/signup">${t('signup')}</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero container">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">${t('heroEyebrow')}</div>
+        <h1>${t('heroTitle1')} <em>${t('heroTitle2')}</em> ${t('heroTitle3')}</h1>
+        <p class="lead">${t('heroLead')}</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#/signup">${t('heroCtaPrimary')} ${ICO.arrow}</a>
+          <a class="btn btn-ghost" href="#/login">${t('heroCtaSecondary')}</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>12</b><span>${t('statCrops')}</span></div>
+          <div class="hero-stat"><b>10</b><span>${t('statTools')}</span></div>
+          <div class="hero-stat"><b>3</b><span>${t('statLang')}</span></div>
+          <div class="hero-stat"><b>100%</b><span>offline-ready core</span></div>
+        </div>
+      </div>
+      <div class="twin-viz">
+        <div class="twin-ring"></div><div class="twin-ring r2"></div><div class="twin-ring r3"></div>
+        <div class="orbit-dot d1"></div><div class="orbit-dot d2"></div>
+        <div class="twin-core"><div><b id="landHealthNum">82%</b><span>Farm health index</span></div></div>
+        <div class="twin-tag tag-a"><b>4.2L</b>water saved/day</div>
+        <div class="twin-tag tag-b"><b>₹18,400</b>projected margin</div>
+        <div class="twin-tag tag-c"><b>Low</b>risk this week</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee"><div class="marquee-track">
+    ${Array(2).fill(TOOLS.map(x=>toolLabel(x.id)).join(' &nbsp;·&nbsp; ')).join(' &nbsp;·&nbsp; ')}
+  </div></div>
+
+  <div class="section container" id="features-sec">
+    <div class="section-title">${t('featuresTitle')}</div>
+    <div class="section-sub">${t('featuresSub')}</div>
+    <div class="feature-strip">
+      ${TOOLS.map((x,i)=>`
+        <div class="fmini">
+          <div class="ico" style="font-size:26px;line-height:1">${x.ico}</div>
+          <h4>${toolLabel(x.id)}</h4>
+          <p>${toolDesc(x.id)}</p>
+        </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="section container" id="how-sec">
+    <div class="grid-3">
+      <div class="card panel">
+        <div class="pill pill-emerald" style="margin-bottom:12px">01</div>
+        <h3 style="font-size:16px;margin-bottom:8px">Sign up &amp; set your farm</h3>
+        <p style="color:var(--ink-2);font-size:13.5px;line-height:1.6">Tell AgriTwin your village, land size and main crop — it becomes the default context for every tool.</p>
+      </div>
+      <div class="card panel">
+        <div class="pill pill-cyan" style="margin-bottom:12px">02</div>
+        <h3 style="font-size:16px;margin-bottom:8px">Run advisory tools</h3>
+        <p style="color:var(--ink-2);font-size:13.5px;line-height:1.6">Simulate the season, scan for disease, optimise water and price your harvest — all from real inputs.</p>
+      </div>
+      <div class="card panel">
+        <div class="pill pill-amber" style="margin-bottom:12px">03</div>
+        <h3 style="font-size:16px;margin-bottom:8px">Decide with confidence</h3>
+        <p style="color:var(--ink-2);font-size:13.5px;line-height:1.6">Your Farm Decision Score pulls every module together into one number you can act on.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container"><div class="footer">
+    <div class="brand">${ICO.logo}<span class="brand-word" style="font-size:15px">AgriTwin</span></div>
+    <div>${t('footerRights')}</div>
+  </div></div>
+  `;
+}
+function LangSwitch(){
+  return `<div class="lang-switch">
+    <button data-l="en" class="${STATE.lang==='en'?'active':''}">EN</button>
+    <button data-l="ta" class="${STATE.lang==='ta'?'active':''}">TA</button>
+    <button data-l="ml" class="${STATE.lang==='ml'?'active':''}">ML</button>
+  </div>`;
+}
+function wireLandingLangButtons(root){
+  root.querySelectorAll('.lang-switch button').forEach(b=>{
+    b.onclick = ()=> setLang(b.dataset.l);
+  });
+}
+function wireLanding(){ wireLandingLangButtons(document); }
+
+/* ============================== AUTH PAGES ================================ */
+function AuthPage(mode){
+  return `
+  <div class="topnav"><div class="topnav-inner">
+    <a class="brand" href="#/">${ICO.logo}<span class="brand-word">Agri<span>Twin</span></span></a>
+    <div class="topnav-actions">${LangSwitch()}</div>
+  </div></div>
+  <div class="auth-wrap">
+    <div class="card auth-card">
+      <div class="auth-tabs">
+        <button id="tabLogin" class="${mode==='login'?'active':''}">${t('login')}</button>
+        <button id="tabSignup" class="${mode==='signup'?'active':''}">${t('signup')}</button>
+      </div>
+      <h2 style="font-size:22px;margin-bottom:4px">${mode==='login'?t('loginTitle'):t('signupTitle')}</h2>
+      <p style="color:var(--ink-2);font-size:13.5px;margin-bottom:22px">${mode==='login'?t('loginSub'):t('signupSub')}</p>
+      <div id="authErr"></div>
+      <form id="authForm">
+        ${mode==='signup' ? `
+        <div class="field"><label>${t('fullName')}</label><input required id="f_name" type="text" placeholder="Muthu Kumar"></div>
+        <div class="field-row">
+          <div class="field"><label>${t('phone')}</label><input required id="f_phone" type="tel" placeholder="98765 43210"></div>
+          <div class="field"><label>${t('village')}</label><input id="f_village" type="text" placeholder="Karur"></div>
+        </div>` : ``}
+        <div class="field"><label>${t('email')}</label><input required id="f_email" type="email" placeholder="you@example.com"></div>
+        ${mode==='signup' ? `
+        <div class="field"><label>${t('farmSize')}</label><input id="f_size" type="number" min="0" step="0.1" placeholder="2.5"></div>` : ``}
+        <div class="field"><label>${t('password')}</label><input required id="f_pass" type="password" placeholder="••••••••"></div>
+        ${mode==='signup' ? `
+        <div class="field"><label>${t('confirmPassword')}</label><input required id="f_pass2" type="password" placeholder="••••••••"></div>` : ``}
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmit">${mode==='login'?t('loginBtn'):t('signupBtn')}</button>
+      </form>
+      <div class="auth-foot">
+        ${mode==='login'
+          ? `${t('noAccount')} <a href="#/signup" style="color:var(--emerald-300);font-weight:700">${t('switchToSignup')}</a>`
+          : `${t('haveAccount')} <a href="#/login" style="color:var(--emerald-300);font-weight:700">${t('switchToLogin')}</a>`}
+      </div>
+    </div>
+  </div>`;
+}
+function wireAuth(mode){
+  wireLandingLangButtons(document);
+  document.getElementById('tabLogin').onclick = ()=> go('#/login');
+  document.getElementById('tabSignup').onclick = ()=> go('#/signup');
+  document.getElementById('authForm').addEventListener('submit', (e)=>{
+    e.preventDefault();
+    const errBox = document.getElementById('authErr');
+    errBox.innerHTML = '';
+    try{
+      if(mode==='signup'){
+        const name=f_name.value.trim(), phone=f_phone.value.trim(), village=(f_village?f_village.value.trim():''),
+              email=f_email.value.trim().toLowerCase(), size=parseFloat(f_size.value)||1,
+              pass=f_pass.value, pass2=f_pass2.value;
+        if(pass!==pass2) throw new Error('Passwords do not match.');
+        if(pass.length<4) throw new Error('Password must be at least 4 characters.');
+        const users = getUsers();
+        if(users.find(u=>u.email===email)) throw new Error('An account with this email already exists.');
+        const user = {id:uid(), name, phone, village, email, pass:simpleHash(pass), size, createdAt:Date.now()};
+        users.push(user); setUsers(users);
+        const farm = getFarm(user.id); farm.area = size; saveFarm(user.id, farm);
+        saveJSON(LS_SESSION, {userId:user.id});
+        gsheetSync('Users', {name,phone,village,email,size,createdAt:new Date().toISOString()});
+        toast('Welcome to AgriTwin, '+name+'!');
+        go('#/dashboard');
+      } else {
+        const email=f_email.value.trim().toLowerCase(), pass=f_pass.value;
+        const users = getUsers();
+        const user = users.find(u=>u.email===email);
+        if(!user || user.pass!==simpleHash(pass)) throw new Error('Invalid email or password.');
+        saveJSON(LS_SESSION, {userId:user.id});
+        toast('Logged in as '+user.name);
+        go('#/dashboard');
+      }
+    }catch(err){
+      errBox.innerHTML = `<div class="err-msg">${err.message}</div>`;
+    }
+  });
+}
+/* ============================== APP SHELL ================================ */
+function Shell(active, innerHtml){
+  const u = STATE.user;
+  const initials = (u.name||'?').trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  return `
+  <button class="mobile-menu-btn" id="mobileMenuBtn">${ICO.menu}</button>
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+  <div class="shell">
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <a class="brand" href="#/dashboard">${ICO.logo}<span class="brand-word" style="font-size:17px">Agri<span>Twin</span></span></a>
+      </div>
+      <a class="navlink ${active==='dashboard'?'active':''}" href="#/dashboard">${ICO.grid} ${t('dashboard')}</a>
+      <a class="navlink ${active==='crop'?'active':''}" href="#/crop">${ICO.leaf} ${t('cropSelector')}</a>
+      <a class="navlink ${active==='pest'?'active':''}" href="#/pest">${ICO.cam} ${t('pestDetector')}</a>
+
+      <div class="nav-group-label">${t('advisoryTools')}</div>
+      ${TOOLS.map(x=>`<a class="navlink ${active===x.id?'active':''}" href="#/tool/${x.id}"><span style="width:18px;text-align:center">${x.ico}</span> ${toolLabel(x.id)}</a>`).join('')}
+
+      <div class="nav-group-label">${t('account')}</div>
+      <a class="navlink ${active==='market'?'active':''}" href="#/market">${ICO.cart} ${t('marketplace')}</a>
+      <a class="navlink ${active==='settings'?'active':''}" href="#/settings">${ICO.gear} ${t('settings')}</a>
+
+      <div class="sidebar-foot">
+        <div class="user-chip">
+          <div class="avatar">${initials}</div>
+          <div class="who"><b>${u.name}</b><span>${u.village||u.email}</span></div>
+        </div>
+        <button class="btn btn-ghost btn-block btn-sm" id="logoutBtn" style="margin-top:10px">${ICO.out} ${t('logout')}</button>
+      </div>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <div class="crumbs"><b>AgriTwin</b> / ${active==='dashboard'?t('dashboard'):(TOOLS.find(x=>x.id===active)?toolLabel(active):active)}</div>
+        ${LangSwitch()}
+      </div>
+      ${innerHtml}
+    </div>
+  </div>`;
+}
+function wireShell(){
+  wireLandingLangButtons(document);
+  document.getElementById('logoutBtn').onclick = ()=>{
+    localStorage.removeItem(LS_SESSION);
+    toast('Logged out'); go('#/login');
+  };
+  const mb = document.getElementById('mobileMenuBtn'), sb=document.getElementById('sidebar'), ov=document.getElementById('mobileOverlay');
+  if(mb){ mb.onclick=()=>{ sb.classList.add('open'); ov.classList.add('show'); }; }
+  if(ov){ ov.onclick=()=>{ sb.classList.remove('open'); ov.classList.remove('show'); }; }
+}
+
+/* ============================== DASHBOARD ================================= */
+function healthIndexFor(farm){
+  // deterministic composite from stored tool history if present, else a stable baseline from farm profile
+  const h = farm.toolLog && farm.toolLog.length ? farm.toolLog[farm.toolLog.length-1] : null;
+  return farm.lastHealth || 78;
+}
+function DashboardPage(u, farm){
+  const crop = CROPS.find(c=>c.id===farm.activeCrop) || CROPS[0];
+  const health = farm.lastHealth || 78;
+  const risk = farm.lastRisk || 'Low';
+  const score = farm.lastScore != null ? farm.lastScore : 71;
+  const water = farm.lastWaterStatus || 'Adequate';
+  return `
+  <div class="page-head">
+    <div>
+      <h2>${t('welcomeBack')}, ${u.name.split(' ')[0]} 👋</h2>
+      <p>${t('yourFarmToday')}</p>
+    </div>
+    <a href="#/crop" class="btn btn-soft btn-sm">${crop.em} ${t('activeCrop')}: ${(crop[STATE.lang]||crop.en)}</a>
+  </div>
+
+  <div class="vitals-strip">
+    <div class="vital"><div class="lbl">${t('farmHealth')}</div><div class="val good">${health}%</div></div>
+    <div class="vital"><div class="lbl">${t('waterStatus')}</div><div class="val good">${water}</div></div>
+    <div class="vital"><div class="lbl">${t('riskLevel')}</div><div class="val ${risk==='Low'?'good':risk==='Medium'?'warn':'bad'}">${risk}</div></div>
+    <div class="vital"><div class="lbl">${t('decisionScore')}</div><div class="val good">${score}/100</div></div>
+    <div class="vital"><div class="lbl">${t('activeCrop')}</div><div class="val" style="font-family:var(--font-body);font-size:15px">${crop.em} ${(crop[STATE.lang]||crop.en)}</div></div>
+    <div class="vital"><div class="lbl">Farm size</div><div class="val good">${farm.area||1} ac</div></div>
+  </div>
+
+  <div class="tool-grid">
+    ${TOOLS.map((x,i)=>`
+      <div class="card tool-card" data-go="#/tool/${x.id}">
+        <div class="num">0${i+1}</div>
+        <div class="ico-wrap" style="font-size:22px">${x.ico}</div>
+        <h3>${toolLabel(x.id)}</h3>
+        <p>${toolDesc(x.id)}</p>
+        <span class="go">${t('openTool')} ${ICO.arrow}</span>
+      </div>`).join('')}
+  </div>
+  `;
+}
+function wireDashboard(){
+  document.querySelectorAll('.tool-card').forEach(c=> c.onclick = ()=> go(c.dataset.go));
+}
+
+/* ============================ CROP SELECTOR PAGE =========================== */
+function CropSelectorPage(farm){
+  return `
+  <div class="page-head"><div>
+    <h2>${t('chooseYourCrop')}</h2><p>${t('chooseYourCropSub')}</p>
+  </div></div>
+  <div class="card panel">
+    <div class="crop-grid" id="cropGrid">
+      ${CROPS.map(c=>`
+        <div class="crop-tile ${farm.activeCrop===c.id?'active':''}" data-crop="${c.id}">
+          <span class="em">${c.em}</span>
+          <div class="nm">${c[STATE.lang]||c.en}</div>
+        </div>`).join('')}
+    </div>
+  </div>
+  <div class="card panel" id="cropDetail" style="margin-top:18px"></div>
+  `;
+}
+function wireCropSelector(){
+  const farm = getFarm(STATE.user.id);
+  function paintDetail(){
+    const c = CROPS.find(x=>x.id===farm.activeCrop);
+    document.getElementById('cropDetail').innerHTML = `
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <div style="font-size:44px">${c.em}</div>
+        <div>
+          <h3 style="font-size:18px">${c[STATE.lang]||c.en}</h3>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <span class="pill pill-cyan">Water need: ${c.water}</span>
+            <span class="pill pill-emerald">Season: ${c.season}</span>
+            <span class="pill">Best soil: ${c.soil}</span>
+          </div>
+        </div>
+      </div>`;
+  }
+  paintDetail();
+  document.querySelectorAll('.crop-tile').forEach(tile=>{
+    tile.onclick = ()=>{
+      document.querySelectorAll('.crop-tile').forEach(x=>x.classList.remove('active'));
+      tile.classList.add('active');
+      farm.activeCrop = tile.dataset.crop;
+      saveFarm(STATE.user.id, farm);
+      paintDetail();
+      toast('Active crop set to ' + (CROPS.find(c=>c.id===farm.activeCrop)[STATE.lang]||CROPS.find(c=>c.id===farm.activeCrop).en));
+      gsheetSync('CropSelection', {userId:STATE.user.id, crop:farm.activeCrop, at:new Date().toISOString()});
+    };
+  });
+}
+
+/* ============================ PEST DETECTOR (camera, offline HSV) ========== */
+function PestDetectorPage(){
+  return `
+  <div class="page-head"><div>
+    <h2>${t('pestDetector')}</h2>
+    <p>Point the camera at a leaf. AgriTwin analyses pixel colour (HSV) locally in your browser to flag discoloured / damaged leaf area — no internet or upload required.</p>
+  </div></div>
+  <div class="grid-2">
+    <div class="card panel">
+      <div class="cam-wrap" id="pestCamWrap">
+        <video id="pestVideo" autoplay playsinline muted></video>
+        <canvas id="pestCanvas" class="hidden"></canvas>
+        <img id="pestCapImg" class="cap hidden">
+        <div class="cam-frame"></div>
+      </div>
+      <div class="cam-controls">
+        <button class="btn btn-soft" id="pestStartCam">${t('startCamera')}</button>
+        <button class="btn btn-primary hidden" id="pestCapture">${t('capture')}</button>
+        <button class="btn btn-ghost hidden" id="pestRetake">${t('retake')}</button>
+        <label class="btn btn-ghost" style="cursor:pointer">Upload photo<input type="file" id="pestUpload" accept="image/*" class="hidden"></label>
+      </div>
+    </div>
+    <div class="card panel" id="pestResult">
+      <div class="empty-state">
+        <div style="font-size:40px;margin-bottom:10px">🔎</div>
+        <p>Capture or upload a leaf photo to run a pest scan.</p>
+      </div>
+    </div>
+  </div>`;
+}
+function wirePestDetector(){
+  const video = document.getElementById('pestVideo');
+  const canvas = document.getElementById('pestCanvas');
+  const capImg = document.getElementById('pestCapImg');
+  const startBtn = document.getElementById('pestStartCam');
+  const capBtn = document.getElementById('pestCapture');
+  const retakeBtn = document.getElementById('pestRetake');
+  const upload = document.getElementById('pestUpload');
+  const resultBox = document.getElementById('pestResult');
+
+  startBtn.onclick = async ()=>{
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      STATE.camStream = stream;
+      video.srcObject = stream;
+      startBtn.classList.add('hidden'); capBtn.classList.remove('hidden');
+    }catch(e){ toast('Camera unavailable — use "Upload photo" instead.', true); }
+  };
+  capBtn.onclick = ()=>{
+    canvas.width = video.videoWidth||480; canvas.height = video.videoHeight||360;
+    canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+    finishCapture(canvas.toDataURL('image/jpeg'));
+  };
+  upload.onchange = (e)=>{
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        canvas.width = img.width; canvas.height = img.height;
+        canvas.getContext('2d').drawImage(img,0,0);
+        finishCapture(canvas.toDataURL('image/jpeg'));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+  retakeBtn.onclick = ()=>{
+    capImg.classList.add('hidden'); video.classList.remove('hidden');
+    capBtn.classList.remove('hidden'); retakeBtn.classList.add('hidden');
+    resultBox.innerHTML = `<div class="empty-state"><div style="font-size:40px;margin-bottom:10px">🔎</div><p>Capture or upload a leaf photo to run a pest scan.</p></div>`;
+  };
+  function stopCam(){ if(STATE.camStream){ STATE.camStream.getTracks().forEach(tr=>tr.stop()); STATE.camStream=null; } }
+  function finishCapture(dataUrl){
+    stopCam();
+    capImg.src = dataUrl; capImg.classList.remove('hidden'); video.classList.add('hidden');
+    capBtn.classList.add('hidden'); retakeBtn.classList.remove('hidden');
+    analyzePestImage(canvas, resultBox);
+  }
+}
+/* Real pixel-level HSV analysis: classify each pixel as healthy green,
+   yellowing/chlorotic, or brown/necrotic-lesion, then report % affected
+   and a rule-based pest/disease likelihood. Runs fully client-side. */
+function rgbToHsv(r,g,b){
+  r/=255; g/=255; b/=255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b), d=max-min;
+  let h=0;
+  if(d!==0){
+    if(max===r) h=60*(((g-b)/d)%6);
+    else if(max===g) h=60*((b-r)/d+2);
+    else h=60*((r-g)/d+4);
+  }
+  if(h<0) h+=360;
+  const s = max===0?0:d/max;
+  const v = max;
+  return [h,s,v];
+}
+function analyzePestImage(canvas, resultBox){
+  resultBox.innerHTML = `<div class="empty-state"><div class="spinner" style="margin:0 auto 12px;width:22px;height:22px;border-top-color:#34d399"></div><p>Analysing leaf pixels…</p></div>`;
+  setTimeout(()=>{
+    const ctx = canvas.getContext('2d');
+    const {width:w, height:h} = canvas;
+    const data = ctx.getImageData(0,0,w,h).data;
+    let healthy=0, yellow=0, brown=0, other=0, total=0;
+    for(let i=0;i<data.length;i+=16){ // sample every 4th pixel for speed
+      const r=data[i], g=data[i+1], b=data[i+2], a=data[i+3];
+      if(a<40) continue;
+      const [hh,s,v] = rgbToHsv(r,g,b);
+      total++;
+      if(v<0.22){ brown++; continue; } // very dark / necrotic
+      if(hh>=70 && hh<=160 && s>0.18){ healthy++; }
+      else if(hh>=30 && hh<70 && s>0.22){ yellow++; }
+      else if((hh<30 || hh>300) && s>0.2 && v<0.55){ brown++; }
+      else { other++; }
+    }
+    total = total||1;
+    const pHealthy = Math.round(100*healthy/total);
+    const pYellow = Math.round(100*yellow/total);
+    const pBrown = Math.round(100*brown/total);
+    const pOther = Math.max(0, 100-pHealthy-pYellow-pBrown);
+    const affected = pYellow + pBrown;
+    let verdict, cls;
+    if(affected < 8){ verdict='Healthy — no significant pest/disease signal detected.'; cls='pill-emerald'; }
+    else if(affected < 22){ verdict='Mild stress detected — monitor closely over the next 3–4 days.'; cls='pill-amber'; }
+    else { verdict='Significant discoloration/lesion area detected — likely pest or disease pressure. Recommend closer inspection or the Early Disease Prediction tool.'; cls='pill-red'; }
+
+    resultBox.innerHTML = `
+      <h4 style="font-size:13px;color:var(--cyan-300);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px">Scan result</h4>
+      <span class="pill ${cls}">${affected}% leaf area affected</span>
+      <div style="margin-top:16px">
+        <div class="bar-row"><div class="lab">Healthy green</div><div class="bar-track"><div class="bar-fill" style="width:${pHealthy}%"></div></div><div class="bar-val">${pHealthy}%</div></div>
+        <div class="bar-row"><div class="lab">Yellowing</div><div class="bar-track"><div class="bar-fill risk" style="width:${pYellow}%"></div></div><div class="bar-val">${pYellow}%</div></div>
+        <div class="bar-row"><div class="lab">Brown / lesion</div><div class="bar-track"><div class="bar-fill risk" style="width:${pBrown}%"></div></div><div class="bar-val">${pBrown}%</div></div>
+      </div>
+      <div class="result-box"><div class="result-body">${verdict}</div></div>
+    `;
+    const farm = getFarm(STATE.user.id);
+    farm.toolLog = farm.toolLog||[]; farm.toolLog.push({tool:'pest', affected, at:Date.now()});
+    farm.lastHealth = Math.max(20, 100-affected-Math.round(Math.random()*4));
+    saveFarm(STATE.user.id, farm);
+    gsheetSync('PestScans', {userId:STATE.user.id, affectedPct:affected, healthyPct:pHealthy, yellowPct:pYellow, brownPct:pBrown, at:new Date().toISOString()});
+  }, 500);
+}
+/* ========================== GENERIC TOOL SHELL ============================ */
+function ToolPageShell(toolId){
+  return `
+  <a class="back-link" href="#/dashboard">&larr; ${t('dashboard')}</a>
+  <div class="page-head">
+    <div><h2>${TOOLS.find(x=>x.id===toolId).ico} ${toolLabel(toolId)}</h2><p>${toolDesc(toolId)}</p></div>
+  </div>
+  <div id="toolMount"></div>`;
+}
+function mountTool(toolId, u, farm){
+  if(toolId==='market'){ go('#/market'); return; }
+  const mount = document.getElementById('toolMount');
+  const fns = {
+    simulator: renderSimulator, prediction: renderPrediction, disease: renderDisease,
+    water: renderWater, satellite: renderSatellite, profit: renderProfit,
+    risk: renderRisk, voice: renderVoice, score: renderScore,
+  };
+  (fns[toolId] || function(m){ m.innerHTML = '<div class="card panel">Coming soon.</div>'; })(mount, u, farm);
+}
+function logTool(farm, tool, payload){
+  farm.toolLog = farm.toolLog || [];
+  farm.toolLog.push(Object.assign({tool, at:Date.now()}, payload));
+  saveFarm(STATE.user.id, farm);
+  gsheetSync('ToolRuns', Object.assign({userId:STATE.user.id, tool, at:new Date().toISOString()}, payload));
+}
+function aiLoadingHTML(){
+  return `<div class="result-box"><div style="display:flex;align-items:center;gap:10px"><div class="spinner" style="border-top-color:#34d399"></div><span class="loading-dots">${t('thinking')}</span></div></div>`;
+}
+/* ============================ TOOL 1: AI FARM SIMULATOR ==================== */
+function renderSimulator(mount, u, farm){
+  const crop = CROPS.find(c=>c.id===farm.activeCrop)||CROPS[0];
+  mount.innerHTML = `
+  <div class="card panel">
+    <div class="grid-2">
+      <div class="field"><label>Crop</label>
+        <select id="simCrop">${CROPS.map(c=>`<option value="${c.id}" ${c.id===crop.id?'selected':''}>${c.em} ${c[STATE.lang]||c.en}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Soil type</label>
+        <select id="simSoil"><option>Sandy</option><option selected>Loam</option><option>Clay</option><option>Black soil</option><option>Red soil</option></select>
+      </div>
+      <div class="field"><label>Farm area (acres)</label><input id="simArea" type="number" min="0.1" step="0.1" value="${farm.area||1}"></div>
+      <div class="field"><label>Expected rainfall this season (mm)</label><input id="simRain" type="number" min="0" value="650"></div>
+    </div>
+    <div class="field"><label>Season</label>
+      <div class="chip-select" id="simSeason">
+        ${['Kharif (Jun–Oct)','Rabi (Oct–Mar)','Zaid (Mar–Jun)'].map((s,i)=>`<div class="chip-opt ${i===0?'active':''}" data-v="${s}">${s}</div>`).join('')}
+      </div>
+    </div>
+    <button class="btn btn-primary" id="simRun">${t('run')} ${t('toolSimulator')||''} 🧪</button>
+  </div>
+  <div id="simOut"></div>`;
+  mount.querySelectorAll('#simSeason .chip-opt').forEach(c=>c.onclick=()=>{
+    mount.querySelectorAll('#simSeason .chip-opt').forEach(x=>x.classList.remove('active')); c.classList.add('active');
+  });
+  mount.querySelector('#simRun').onclick = async ()=>{
+    const cropSel = CROPS.find(c=>c.id===mount.querySelector('#simCrop').value);
+    const soil = mount.querySelector('#simSoil').value;
+    const area = parseFloat(mount.querySelector('#simArea').value)||1;
+    const rain = parseFloat(mount.querySelector('#simRain').value)||0;
+    const season = mount.querySelector('#simSeason .active').dataset.v;
+    const out = mount.querySelector('#simOut');
+    out.innerHTML = aiLoadingHTML();
+    try{
+      const sys = `You are AgriTwin's Farm Simulator for small Indian farmers. Reply in ${LANG_NAME[STATE.lang]}. Output ONLY valid JSON, no markdown fences, with keys: summary (3-4 sentence realistic simulation narrative), yield_low, yield_high (numbers), unit (e.g. "quintals/acre"), duration_days (number, crop cycle length), stages (array of {name, days, tip}, 3-5 items), risks (array of 3 short strings), actions (array of 3 short recommended actions).`;
+      const usr = `Simulate a full crop cycle for ${cropSel.en} grown on ${soil} soil, ${area} acres, ${season}, expected seasonal rainfall ${rain}mm.`;
+      const raw = await callClaude(usr, {system:sys});
+      const j = extractJSON(raw);
+      if(!j) throw new Error('Could not parse simulation.');
+      out.innerHTML = `
+        <div class="card panel">
+          <div class="result-box"><h4>Simulation summary</h4><div class="result-body">${j.summary||''}</div></div>
+          <div class="metric-row">
+            <div class="metric"><b>${j.yield_low}–${j.yield_high}</b><span>${j.unit||'yield range'}</span></div>
+            <div class="metric"><b>${j.duration_days||'-'}</b><span>days to harvest</span></div>
+            <div class="metric"><b>${area}</b><span>acres simulated</span></div>
+          </div>
+          <div class="grid-2" style="margin-top:18px">
+            <div>
+              <h4 style="font-size:13px;color:var(--cyan-300);text-transform:uppercase;margin-bottom:10px">Growth stages</h4>
+              ${(j.stages||[]).map(s=>`<div class="bar-row"><div class="lab">${s.name}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, (s.days/(j.duration_days||100))*100)}%"></div></div><div class="bar-val">${s.days}d</div></div>`).join('')}
+            </div>
+            <div>
+              <h4 style="font-size:13px;color:var(--cyan-300);text-transform:uppercase;margin-bottom:10px">Key risks</h4>
+              ${(j.risks||[]).map(r=>`<div class="pill pill-amber" style="display:flex;margin-bottom:8px">${r}</div>`).join('')}
+              <h4 style="font-size:13px;color:var(--cyan-300);text-transform:uppercase;margin:14px 0 10px">Recommended actions</h4>
+              ${(j.actions||[]).map(r=>`<div class="pill pill-emerald" style="display:flex;margin-bottom:8px">${r}</div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+      logTool(farm, 'simulator', {crop:cropSel.id, soil, area, rain, season, yield_low:j.yield_low, yield_high:j.yield_high});
+    }catch(e){ out.innerHTML = `<div class="card panel"><div class="err-msg">${e.message}. Please try again.</div></div>`; }
+  };
+}
+
+/* ========================= TOOL 2: FUTURE FARM PREDICTION ================== */
+function renderPrediction(mount, u, farm){
+  const crop = CROPS.find(c=>c.id===farm.activeCrop)||CROPS[0];
+  mount.innerHTML = `
+  <div class="card panel">
+    <div class="field"><label>Crop</label>
+      <select id="prCrop">${CROPS.map(c=>`<option value="${c.id}" ${c.id===crop.id?'selected':''}>${c.em} ${c[STATE.lang]||c.en}</option>`).join('')}</select>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Yield 2 seasons ago (quintals/acre)</label><input id="prY1" type="number" step="0.1" value="14"></div>
+      <div class="field"><label>Yield last season (quintals/acre)</label><input id="prY2" type="number" step="0.1" value="12.5"></div>
+    </div>
+    <div class="field"><label>District / region</label><input id="prRegion" type="text" placeholder="Karur, Tamil Nadu" value="Karur, Tamil Nadu"></div>
+    <button class="btn btn-primary" id="prRun">${t('run')} forecast 📈</button>
+  </div>
+  <div id="prOut"></div>`;
+  mount.querySelector('#prRun').onclick = async ()=>{
+    const cropSel = CROPS.find(c=>c.id===mount.querySelector('#prCrop').value);
+    const y1 = parseFloat(mount.querySelector('#prY1').value)||0;
+    const y2 = parseFloat(mount.querySelector('#prY2').value)||0;
+    const region = mount.querySelector('#prRegion').value.trim()||'India';
+    const out = mount.querySelector('#prOut');
+    out.innerHTML = aiLoadingHTML();
+    const trendPct = y1>0 ? Math.round(((y2-y1)/y1)*100) : 0;
+    try{
+      const sys = `You are AgriTwin's Future Farm Prediction module. Reply in ${LANG_NAME[STATE.lang]}. Output ONLY valid JSON with keys: outlook (4-5 sentence forecast narrative grounded in the given yield trend and region), confidence_pct (number 40-90), forecast_yield (number, quintals/acre next season), recommendation (2-3 sentence actionable advice).`;
+      const usr = `Crop: ${cropSel.en}. Region: ${region}. Yield two seasons ago: ${y1} quintals/acre. Yield last season: ${y2} quintals/acre. Computed trend: ${trendPct}% change. Forecast the next season.`;
+      const raw = await callClaude(usr, {system:sys});
+      const j = extractJSON(raw);
+      if(!j) throw new Error('Could not parse forecast.');
+      out.innerHTML = `
+      <div class="card panel">
+        <div class="metric-row">
+          <div class="metric"><b class="${trendPct>=0?'':''}" style="color:${trendPct>=0?'var(--emerald-300)':'var(--red-400)'}">${trendPct>=0?'+':''}${trendPct}%</b><span>recent trend</span></div>
+          <div class="metric"><b>${j.forecast_yield}</b><span>forecast qtl/acre</span></div>
+          <div class="metric"><b>${j.confidence_pct}%</b><span>confidence</span></div>
+        </div>
+        <div class="result-box"><h4>Outlook</h4><div class="result-body">${j.outlook}</div></div>
+        <div class="result-box"><h4>Recommendation</h4><div class="result-body">${j.recommendation}</div></div>
+      </div>`;
+      logTool(farm, 'prediction', {crop:cropSel.id, trendPct, forecast_yield:j.forecast_yield});
+    }catch(e){ out.innerHTML = `<div class="card panel"><div class="err-msg">${e.message}</div></div>`; }
+  };
+}
+
+/* ======================= TOOL 3: EARLY DISEASE PREDICTION (AI vision) ======= */
+function renderDisease(mount, u, farm){
+  mount.innerHTML = `
+  <div class="grid-2">
+    <div class="card panel">
+      <div class="cam-wrap" id="dCamWrap">
+        <video id="dVideo" autoplay playsinline muted></video>
+        <canvas id="dCanvas" class="hidden"></canvas>
+        <img id="dCapImg" class="cap hidden">
+        <div class="cam-frame"></div>
+      </div>
+      <div class="cam-controls">
+        <button class="btn btn-soft" id="dStartCam">${t('startCamera')}</button>
+        <button class="btn btn-primary hidden" id="dCapture">${t('capture')}</button>
+        <button class="btn btn-ghost hidden" id="dRetake">${t('retake')}</button>
+        <label class="btn btn-ghost" style="cursor:pointer">Upload photo<input type="file" id="dUpload" accept="image/*" class="hidden"></label>
+      </div>
+      <button class="btn btn-primary btn-block hidden" id="dAnalyze" style="margin-top:14px">${t('analyze')} with AgriTwin AI 🩺</button>
+    </div>
+    <div class="card panel" id="dOut">
+      <div class="empty-state"><div style="font-size:40px;margin-bottom:10px">🩺</div><p>Capture a clear close-up of the affected leaf or plant part, then run AI analysis.</p></div>
+    </div>
+  </div>`;
+  const video=mount.querySelector('#dVideo'), canvas=mount.querySelector('#dCanvas'), capImg=mount.querySelector('#dCapImg');
+  const startBtn=mount.querySelector('#dStartCam'), capBtn=mount.querySelector('#dCapture'), retakeBtn=mount.querySelector('#dRetake');
+  const upload=mount.querySelector('#dUpload'), analyzeBtn=mount.querySelector('#dAnalyze'), out=mount.querySelector('#dOut');
+  let capturedDataUrl = null;
+  startBtn.onclick = async ()=>{
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      STATE.camStream = stream; video.srcObject = stream;
+      startBtn.classList.add('hidden'); capBtn.classList.remove('hidden');
+    }catch(e){ toast('Camera unavailable — use "Upload photo" instead.', true); }
+  };
+  function stopCam(){ if(STATE.camStream){ STATE.camStream.getTracks().forEach(tr=>tr.stop()); STATE.camStream=null; } }
+  function finish(dataUrl){
+    stopCam(); capturedDataUrl = dataUrl;
+    capImg.src = dataUrl; capImg.classList.remove('hidden'); video.classList.add('hidden');
+    capBtn.classList.add('hidden'); retakeBtn.classList.remove('hidden'); analyzeBtn.classList.remove('hidden');
+  }
+  capBtn.onclick = ()=>{
+    canvas.width=video.videoWidth||480; canvas.height=video.videoHeight||360;
+    canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+    finish(canvas.toDataURL('image/jpeg',0.85));
+  };
+  upload.onchange = (e)=>{
+    const file=e.target.files[0]; if(!file) return;
+    const reader=new FileReader();
+    reader.onload=()=>{ const img=new Image(); img.onload=()=>{
+      canvas.width=img.width; canvas.height=img.height; canvas.getContext('2d').drawImage(img,0,0);
+      finish(canvas.toDataURL('image/jpeg',0.85));
+    }; img.src=reader.result; };
+    reader.readAsDataURL(file);
+  };
+  retakeBtn.onclick = ()=>{
+    capImg.classList.add('hidden'); video.classList.remove('hidden');
+    capBtn.classList.remove('hidden'); retakeBtn.classList.add('hidden'); analyzeBtn.classList.add('hidden');
+    out.innerHTML = `<div class="empty-state"><div style="font-size:40px;margin-bottom:10px">🩺</div><p>Capture a clear close-up of the affected leaf or plant part, then run AI analysis.</p></div>`;
+  };
+  analyzeBtn.onclick = async ()=>{
+    if(!capturedDataUrl) return;
+    out.innerHTML = aiLoadingHTML();
+    try{
+      const b64 = capturedDataUrl.split(',')[1];
+      const sys = `You are AgriTwin's Early Disease Prediction module, an expert Indian crop pathologist. Reply in ${LANG_NAME[STATE.lang]}. Look closely at the leaf/plant photo. Output ONLY valid JSON with keys: likely_issue (short name of disease/pest/deficiency, or "No significant issue detected"), severity ("Low","Medium","High"), confidence_pct (number), symptoms (2-3 sentence description of what you see), treatment (2-3 sentence actionable treatment advice suitable for a small Indian farm), prevention (1-2 sentence prevention tip).`;
+      const raw = await callClaude('Analyse this crop photo for early disease/pest signs.', {system:sys, imageBase64:b64, imageMediaType:'image/jpeg'});
+      const j = extractJSON(raw);
+      if(!j) throw new Error('Could not parse diagnosis.');
+      const sevCls = j.severity==='High'?'pill-red':j.severity==='Medium'?'pill-amber':'pill-emerald';
+      out.innerHTML = `
+        <h4 style="font-size:13px;color:var(--cyan-300);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Diagnosis</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+          <span class="pill ${sevCls}">${j.severity} severity</span><span class="pill">${j.confidence_pct}% confidence</span>
+        </div>
+        <h3 style="font-size:17px;margin:10px 0 4px">${j.likely_issue}</h3>
+        <div class="result-box"><h4>Symptoms observed</h4><div class="result-body">${j.symptoms}</div></div>
+        <div class="result-box"><h4>Treatment</h4><div class="result-body">${j.treatment}</div></div>
+        <div class="result-box"><h4>Prevention</h4><div class="result-body">${j.prevention}</div></div>`;
+      logTool(farm, 'disease', {likely_issue:j.likely_issue, severity:j.severity});
+      const f2 = getFarm(STATE.user.id);
+      f2.lastRisk = j.severity==='High'?'High':j.severity==='Medium'?'Medium':'Low'; saveFarm(STATE.user.id, f2);
+    }catch(e){ out.innerHTML = `<div class="err-msg">${e.message}</div>`; }
+  };
+}
+/* ============================ TOOL 4: AI WATER OPTIMIZER =================== */
+const WATER_MM = {low:3.2, medium:5.0, high:7.4}; // crop water need, mm/day
+const SOIL_RETENTION = {Sandy:0.72, Loam:1.0, Clay:1.32, 'Black soil':1.22, 'Red soil':0.85};
+const SOIL_FREQ_DAYS = {Sandy:2, Loam:4, Clay:6, 'Black soil':5, 'Red soil':3};
+function renderWater(mount, u, farm){
+  const crop = CROPS.find(c=>c.id===farm.activeCrop)||CROPS[0];
+  mount.innerHTML = `
+  <div class="card panel">
+    <div class="grid-2">
+      <div class="field"><label>Crop</label>
+        <select id="wCrop">${CROPS.map(c=>`<option value="${c.id}" ${c.id===crop.id?'selected':''}>${c.em} ${c[STATE.lang]||c.en}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Soil type</label>
+        <select id="wSoil">${Object.keys(SOIL_RETENTION).map(s=>`<option ${s==='Loam'?'selected':''}>${s}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Farm area (acres)</label><input id="wArea" type="number" min="0.1" step="0.1" value="${farm.area||1}"></div>
+      <div class="field"><label>Days since last irrigation</label><input id="wLast" type="number" min="0" value="2"></div>
+    </div>
+    <button class="btn btn-primary" id="wRun">${t('run')} optimizer 💧</button>
+  </div>
+  <div id="wOut"></div>`;
+  mount.querySelector('#wRun').onclick = async ()=>{
+    const cropSel = CROPS.find(c=>c.id===mount.querySelector('#wCrop').value);
+    const soil = mount.querySelector('#wSoil').value;
+    const area = parseFloat(mount.querySelector('#wArea').value)||1;
+    const lastDays = parseFloat(mount.querySelector('#wLast').value)||0;
+    const out = mount.querySelector('#wOut');
+
+    const mmPerDay = WATER_MM[cropSel.water] || WATER_MM.medium;
+    const retention = SOIL_RETENTION[soil] || 1;
+    const litersPerDay = (mmPerDay * 4046.86 * area) / retention; // real formula: mm depth over field area, adjusted for soil retention
+    const freqDays = Math.max(1, Math.round((SOIL_FREQ_DAYS[soil]||4) * (cropSel.water==='high'?0.7:cropSel.water==='low'?1.3:1)));
+    const daysUntilNext = Math.max(0, freqDays - lastDays);
+    const nextDate = new Date(Date.now() + daysUntilNext*86400000);
+    const perIrrigationLiters = litersPerDay * freqDays;
+
+    out.innerHTML = `
+      <div class="card panel">
+        <div class="metric-row">
+          <div class="metric"><b>${Math.round(litersPerDay).toLocaleString()}</b><span>litres needed / day</span></div>
+          <div class="metric"><b>${Math.round(perIrrigationLiters).toLocaleString()}</b><span>litres per irrigation cycle</span></div>
+          <div class="metric"><b>every ${freqDays}d</b><span>recommended frequency</span></div>
+          <div class="metric"><b>${daysUntilNext===0?'Today':daysUntilNext+'d'}</b><span>until next irrigation</span></div>
+        </div>
+        <p class="hint" style="margin-top:12px">Next irrigation due around <b class="mono">${nextDate.toDateString()}</b>. Calculation: crop water need (${mmPerDay}mm/day for ${cropSel.water}-water crops) × field area × soil retention factor (${soil}: ${retention}×).</p>
+        <div id="wTips">${aiLoadingHTML()}</div>
+      </div>`;
+    logTool(farm, 'water', {crop:cropSel.id, soil, area, litersPerDay:Math.round(litersPerDay), freqDays});
+    const f2=getFarm(STATE.user.id); f2.lastWaterStatus = daysUntilNext<=0?'Irrigate now':'Adequate'; saveFarm(STATE.user.id, f2);
+    try{
+      const sys = `You are AgriTwin's Water Optimizer advisor. Reply in ${LANG_NAME[STATE.lang]} in 3-4 short, practical sentences (no JSON, plain text). Focus on irrigation method suggestions (drip/sprinkler/furrow), timing of day, and water-saving tips for this specific crop and soil.`;
+      const usr = `Crop: ${cropSel.en}. Soil: ${soil}. Area: ${area} acres. Needs about ${Math.round(litersPerDay)} litres/day, irrigate every ${freqDays} days.`;
+      const tips = await callClaude(usr, {system:sys});
+      mount.querySelector('#wTips').innerHTML = `<div class="result-box"><h4>Tailored tips</h4><div class="result-body">${tips}</div></div>`;
+    }catch(e){ mount.querySelector('#wTips').innerHTML = `<div class="err-msg">Tips unavailable right now.</div>`; }
+  };
+}
+
+/* ===================== TOOL 5: SATELLITE CROP HEALTH MAP (pixel grid) ====== */
+function renderSatellite(mount, u, farm){
+  mount.innerHTML = `
+  <div class="card panel">
+    <p style="color:var(--ink-2);font-size:13.5px;margin-bottom:14px">Upload an aerial/drone or wide field photo. AgriTwin divides it into an 8×8 grid and scores vegetation health per cell from pixel colour — a practical stand-in for satellite NDVI when true satellite feeds aren't available.</p>
+    <label class="btn btn-soft" style="cursor:pointer;display:inline-flex">Upload field photo<input type="file" id="satUpload" accept="image/*" class="hidden"></label>
+  </div>
+  <div id="satOut"></div>`;
+  const canvas = document.createElement('canvas');
+  mount.querySelector('#satUpload').onchange = (e)=>{
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        canvas.width = img.width; canvas.height = img.height;
+        canvas.getContext('2d').drawImage(img,0,0);
+        computeHealthMap(canvas, mount.querySelector('#satOut'), img.src);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+}
+function computeHealthMap(canvas, outBox, previewSrc){
+  outBox.innerHTML = aiLoadingHTML();
+  setTimeout(()=>{
+    const ctx = canvas.getContext('2d');
+    const gridN = 8;
+    const cw = Math.floor(canvas.width/gridN), ch = Math.floor(canvas.height/gridN);
+    let cells = [], sum=0, problems=0;
+    for(let gy=0; gy<gridN; gy++){
+      for(let gx=0; gx<gridN; gx++){
+        const data = ctx.getImageData(gx*cw, gy*ch, Math.max(1,cw), Math.max(1,ch)).data;
+        let greenScore=0, n=0;
+        for(let i=0;i<data.length;i+=16){
+          const r=data[i], g=data[i+1], b=data[i+2], a=data[i+3];
+          if(a<40) continue;
+          const [hh,s,v] = rgbToHsv(r,g,b);
+          n++;
+          if(hh>=70 && hh<=160 && s>0.15 && v>0.15){ greenScore += 1; }
+          else if(hh>=30 && hh<70){ greenScore += 0.4; }
+        }
+        const score = n? Math.round(100*greenScore/n) : 50;
+        cells.push(score); sum+=score;
+        if(score<45) problems++;
+      }
+    }
+    const avg = Math.round(sum/cells.length);
+    function colorFor(s){
+      if(s>=70) return 'rgba(16,185,129,.85)';
+      if(s>=45) return 'rgba(251,191,36,.85)';
+      return 'rgba(239,68,68,.85)';
+    }
+    outBox.innerHTML = `
+      <div class="grid-2">
+        <div class="card panel">
+          <h4 style="font-size:13px;color:var(--cyan-300);text-transform:uppercase;margin-bottom:12px">Health grid (8×8)</h4>
+          <div class="hmap">${cells.map(s=>`<div class="hcell" style="background:${colorFor(s)}" title="${s}%"></div>`).join('')}</div>
+          <div class="hmap-legend">
+            <span><i class="sw" style="background:rgba(16,185,129,.85)"></i>Healthy (≥70)</span>
+            <span><i class="sw" style="background:rgba(251,191,36,.85)"></i>Stressed (45–69)</span>
+            <span><i class="sw" style="background:rgba(239,68,68,.85)"></i>Problem zone (&lt;45)</span>
+          </div>
+        </div>
+        <div class="card panel">
+          <div class="metric-row" style="grid-template-columns:1fr 1fr">
+            <div class="metric"><b>${avg}%</b><span>overall field health</span></div>
+            <div class="metric"><b>${problems}/${cells.length}</b><span>problem zones flagged</span></div>
+          </div>
+          <div class="result-box"><h4>Reading</h4><div class="result-body">${
+            avg>=70?'Vegetation cover looks strong and even across most of the field.':
+            avg>=45?'Moderate stress detected in parts of the field — check irrigation uniformity and look for early pest pressure in the flagged zones.':
+            'Widespread stress detected. Inspect flagged zones for water stress, nutrient deficiency or pest damage as a priority.'
+          }</div></div>
+        </div>
+      </div>`;
+    const farm = getFarm(STATE.user.id);
+    farm.lastHealth = avg; saveFarm(STATE.user.id, farm);
+    logTool(farm, 'satellite', {avgHealth:avg, problems, cells:cells.length});
+  }, 450);
+}
+
+/* ============================== TOOL 6: PROFIT PREDICTOR =================== */
+function renderProfit(mount, u, farm){
+  mount.innerHTML = `
+  <div class="card panel">
+    <div class="field-row">
+      <div class="field"><label>Farm area (acres)</label><input id="pfArea" type="number" min="0.1" step="0.1" value="${farm.area||1}"></div>
+      <div class="field"><label>Expected yield (kg/acre)</label><input id="pfYield" type="number" min="0" value="2200"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Market price (₹/kg)</label><input id="pfPrice" type="number" min="0" step="0.5" value="22"></div>
+      <div class="field"><label>Seed cost (₹/acre)</label><input id="pfSeed" type="number" min="0" value="3200"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Fertilizer + pesticide (₹/acre)</label><input id="pfFert" type="number" min="0" value="6500"></div>
+      <div class="field"><label>Labour (₹/acre)</label><input id="pfLabour" type="number" min="0" value="8000"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Irrigation / fuel (₹/acre)</label><input id="pfIrr" type="number" min="0" value="2800"></div>
+      <div class="field"><label>Other costs (₹/acre)</label><input id="pfOther" type="number" min="0" value="1500"></div>
+    </div>
+    <button class="btn btn-primary" id="pfRun">${t('run')} predictor 💰</button>
+  </div>
+  <div id="pfOut"></div>`;
+  mount.querySelector('#pfRun').onclick = ()=>{
+    const area=+mount.querySelector('#pfArea').value||1, yieldKg=+mount.querySelector('#pfYield').value||0, price=+mount.querySelector('#pfPrice').value||0;
+    const costPerAcre = (+mount.querySelector('#pfSeed').value||0)+(+mount.querySelector('#pfFert').value||0)+(+mount.querySelector('#pfLabour').value||0)+(+mount.querySelector('#pfIrr').value||0)+(+mount.querySelector('#pfOther').value||0);
+    const totalCost = costPerAcre*area;
+    const totalRevenue = yieldKg*area*price;
+    const netProfit = totalRevenue-totalCost;
+    const roi = totalCost>0 ? Math.round((netProfit/totalCost)*1000)/10 : 0;
+    const breakevenYield = price>0 ? Math.round(totalCost/(price*area)) : 0;
+    const maxBar = Math.max(totalCost, totalRevenue, 1);
+    const out = mount.querySelector('#pfOut');
+    out.innerHTML = `
+    <div class="card panel">
+      <div class="metric-row">
+        <div class="metric"><b>₹${Math.round(totalRevenue).toLocaleString('en-IN')}</b><span>total revenue</span></div>
+        <div class="metric"><b>₹${Math.round(totalCost).toLocaleString('en-IN')}</b><span>total cost</span></div>
+        <div class="metric"><b style="color:${netProfit>=0?'var(--emerald-300)':'var(--red-400)'}">₹${Math.round(netProfit).toLocaleString('en-IN')}</b><span>net profit</span></div>
+        <div class="metric"><b>${roi}%</b><span>return on investment</span></div>
+      </div>
+      <div style="margin-top:18px">
+        <div class="bar-row"><div class="lab">Revenue</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(100*totalRevenue/maxBar)}%"></div></div><div class="bar-val">₹${Math.round(totalRevenue/1000)}k</div></div>
+        <div class="bar-row"><div class="lab">Cost</div><div class="bar-track"><div class="bar-fill risk" style="width:${Math.round(100*totalCost/maxBar)}%"></div></div><div class="bar-val">₹${Math.round(totalCost/1000)}k</div></div>
+      </div>
+      <p class="hint" style="margin-top:14px">Break-even yield needed: <b class="mono">${breakevenYield} kg/acre</b> at ₹${price}/kg to cover costs on ${area} acre(s).</p>
+    </div>`;
+    logTool(farm, 'profit', {area, yieldKg, price, totalCost, totalRevenue, netProfit, roi});
+  };
+}
+
+/* ============================== TOOL 7: FARM RISK RADAR ==================== */
+function renderRisk(mount, u, farm){
+  const axes = [
+    {id:'weather', label:'Weather volatility'},
+    {id:'pest', label:'Pest / disease history'},
+    {id:'market', label:'Market price volatility'},
+    {id:'water', label:'Water scarcity'},
+    {id:'soil', label:'Soil degradation'},
+  ];
+  mount.innerHTML = `
+  <div class="card panel">
+    <p class="section-sub" style="margin-bottom:16px">Rate each factor 1 (very low) to 10 (very high) based on your recent experience.</p>
+    ${axes.map(a=>`
+      <div class="field">
+        <label>${a.label}: <span class="mono" id="${a.id}Val">5</span>/10</label>
+        <input type="range" min="1" max="10" value="5" id="${a.id}Range" style="width:100%;accent-color:#10b981">
+      </div>`).join('')}
+    <button class="btn btn-primary" id="riskRun">${t('run')} risk analysis 🛡️</button>
+  </div>
+  <div id="riskOut"></div>`;
+  axes.forEach(a=>{
+    const range = mount.querySelector('#'+a.id+'Range'), val = mount.querySelector('#'+a.id+'Val');
+    range.oninput = ()=> val.textContent = range.value;
+  });
+  mount.querySelector('#riskRun').onclick = ()=>{
+    const vals = axes.map(a=> +mount.querySelector('#'+a.id+'Range').value);
+    const overall = Math.round(vals.reduce((s,v)=>s+v,0)/vals.length*10);
+    const level = overall<35?'Low':overall<65?'Medium':'High';
+    const cx=140, cy=140, R=110, N=axes.length;
+    const pts = vals.map((v,i)=>{
+      const ang = -Math.PI/2 + i*(2*Math.PI/N);
+      const r = (v/10)*R;
+      return [cx+r*Math.cos(ang), cy+r*Math.sin(ang)];
+    });
+    const gridPts = (frac)=> axes.map((a,i)=>{ const ang=-Math.PI/2+i*(2*Math.PI/N); return (cx+frac*R*Math.cos(ang))+','+(cy+frac*R*Math.sin(ang)); }).join(' ');
+    const labelPts = axes.map((a,i)=>{ const ang=-Math.PI/2+i*(2*Math.PI/N); return [cx+(R+26)*Math.cos(ang), cy+(R+26)*Math.sin(ang)]; });
+    const svg = `
+      <svg viewBox="0 0 280 280" width="280" height="280">
+        ${[0.25,0.5,0.75,1].map(f=>`<polygon points="${gridPts(f)}" fill="none" stroke="#1e2c47" stroke-width="1"/>`).join('')}
+        ${axes.map((a,i)=>{ const ang=-Math.PI/2+i*(2*Math.PI/N); return `<line x1="${cx}" y1="${cy}" x2="${cx+R*Math.cos(ang)}" y2="${cy+R*Math.sin(ang)}" stroke="#1e2c47"/>`; }).join('')}
+        <polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="rgba(34,211,238,.28)" stroke="#22d3ee" stroke-width="2"/>
+        ${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#10b981"/>`).join('')}
+        ${labelPts.map((p,i)=>`<text x="${p[0]}" y="${p[1]}" fill="#93a4ae" font-size="9" text-anchor="middle" font-family="Inter">${axes[i].label.split(' ')[0]}</text>`).join('')}
+      </svg>`;
+    const out = mount.querySelector('#riskOut');
+    out.innerHTML = `
+    <div class="card panel radar-wrap">
+      <div>${svg}</div>
+      <div style="flex:1;min-width:220px">
+        <span class="pill ${level==='Low'?'pill-emerald':level==='Medium'?'pill-amber':'pill-red'}" style="font-size:14px;padding:8px 16px;margin-bottom:14px">${overall}/100 · ${level} overall risk</span>
+        ${axes.map((a,i)=>`<div class="bar-row"><div class="lab">${a.label}</div><div class="bar-track"><div class="bar-fill risk" style="width:${vals[i]*10}%"></div></div><div class="bar-val">${vals[i]}/10</div></div>`).join('')}
+      </div>
+    </div>`;
+    const f2=getFarm(STATE.user.id); f2.lastRisk=level; saveFarm(STATE.user.id, f2);
+    logTool(farm, 'risk', {overall, level, vals});
+  };
+}
+/* ===================== TOOL 8: VOICE + LOCAL LANGUAGE FARMER AI ============ */
+const SPEECH_LANG = {en:'en-IN', ta:'ta-IN', ml:'ml-IN'};
+function renderVoice(mount, u, farm){
+  const crop = CROPS.find(c=>c.id===farm.activeCrop)||CROPS[0];
+  mount.innerHTML = `
+  <div class="card panel">
+    <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px">
+      <button class="mic-btn" id="micBtn"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#04140f" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button>
+      <div>
+        <div style="font-weight:700" id="micStatus">Tap to speak</div>
+        <div class="hint">Speech recognition uses ${LANG_NAME[STATE.lang]}. If unsupported on this device, type below instead.</div>
+      </div>
+    </div>
+    <div class="field" style="display:flex;gap:10px">
+      <input id="voiceText" type="text" placeholder="Type your farming question…" style="flex:1">
+      <button class="btn btn-primary" id="voiceSend">Send</button>
+    </div>
+  </div>
+  <div class="card panel">
+    <div class="chat-log" id="chatLog">
+      <div class="msg ai">Vanakkam! I'm your AgriTwin advisor for ${crop[STATE.lang]||crop.en}. Ask me anything about your farm — in ${LANG_NAME[STATE.lang]}.</div>
+    </div>
+  </div>`;
+  const log = mount.querySelector('#chatLog');
+  const micBtn = mount.querySelector('#micBtn');
+  const micStatus = mount.querySelector('#micStatus');
+  const textInput = mount.querySelector('#voiceText');
+
+  function addMsg(text, who){
+    const el = document.createElement('div'); el.className='msg '+who; el.textContent = text;
+    log.appendChild(el); log.scrollTop = log.scrollHeight;
+  }
+  async function askAI(question){
+    addMsg(question, 'user');
+    const thinking = document.createElement('div'); thinking.className='msg ai loading-dots'; thinking.textContent = t('thinking');
+    log.appendChild(thinking); log.scrollTop = log.scrollHeight;
+    try{
+      const sys = `You are AgriTwin, a warm, practical farm advisor for small and marginal Indian farmers. Reply ONLY in ${LANG_NAME[STATE.lang]}, in 2-4 short sentences, plain conversational text (no markdown, no lists). The farmer's active crop is ${crop.en}.`;
+      const answer = await callClaude(question, {system:sys});
+      thinking.remove();
+      addMsg(answer, 'ai');
+      speak(answer);
+      logTool(farm, 'voice', {question});
+    }catch(e){ thinking.remove(); addMsg('Sorry, I could not reach the AI service just now.', 'ai'); }
+  }
+  function speak(text){
+    if(!('speechSynthesis' in window)) return;
+    try{
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = SPEECH_LANG[STATE.lang] || 'en-IN';
+      speechSynthesis.cancel(); speechSynthesis.speak(utter);
+    }catch(e){}
+  }
+  mount.querySelector('#voiceSend').onclick = ()=>{
+    const v = textInput.value.trim(); if(!v) return;
+    textInput.value=''; askAI(v);
+  };
+  textInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ mount.querySelector('#voiceSend').click(); } });
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    micStatus.textContent = 'Voice input not supported on this browser — please type instead.';
+    micBtn.disabled = true; micBtn.style.opacity = .5;
+    return;
+  }
+  const recog = new SR();
+  recog.lang = SPEECH_LANG[STATE.lang] || 'en-IN';
+  recog.interimResults = false;
+  recog.maxAlternatives = 1;
+  let listening = false;
+  micBtn.onclick = ()=>{
+    if(listening){ recog.stop(); return; }
+    try{ recog.lang = SPEECH_LANG[STATE.lang] || 'en-IN'; recog.start(); listening=true; micBtn.classList.add('listening'); micStatus.textContent='Listening…'; }
+    catch(e){}
+  };
+  recog.onresult = (e)=>{ const text = e.results[0][0].transcript; askAI(text); };
+  recog.onerror = ()=>{ micStatus.textContent='Could not hear you — try again or type below.'; };
+  recog.onend = ()=>{ listening=false; micBtn.classList.remove('listening'); micStatus.textContent='Tap to speak'; };
+}
+
+/* ============================ TOOL 10: FARM DECISION SCORE ================= */
+function renderScore(mount, u, farm){
+  const log = farm.toolLog||[];
+  const lastOf = (tool)=> [...log].reverse().find(x=>x.tool===tool);
+  const health = farm.lastHealth || 70;
+  const riskMap = {Low:85, Medium:55, High:25};
+  const riskScore = riskMap[farm.lastRisk||'Low'];
+  const waterScore = (farm.lastWaterStatus==='Irrigate now') ? 45 : 80;
+  const profitRun = lastOf('profit');
+  const profitScore = profitRun ? Math.max(10, Math.min(100, 50 + (profitRun.roi||0))) : 65;
+  const weights = {health:.3, risk:.25, water:.2, profit:.25};
+  const composite = Math.round(health*weights.health + riskScore*weights.risk + waterScore*weights.water + profitScore*weights.profit);
+  const level = composite>=75?{label:'Excellent',color:'var(--emerald-400)'}:composite>=55?{label:'Good',color:'var(--cyan-400)'}:composite>=35?{label:'Needs attention',color:'var(--amber-400)'}:{label:'At risk',color:'var(--red-400)'};
+  const R=80, C=2*Math.PI*R, dash = C*(composite/100);
+  mount.innerHTML = `
+  <div class="card panel gauge-wrap">
+    <div class="gauge">
+      <svg width="190" height="190" viewBox="0 0 190 190">
+        <circle cx="95" cy="95" r="${R}" fill="none" stroke="#16233b" stroke-width="14"/>
+        <circle cx="95" cy="95" r="${R}" fill="none" stroke="${level.color}" stroke-width="14" stroke-linecap="round"
+          stroke-dasharray="${dash} ${C-dash}"/>
+      </svg>
+      <div class="gauge-label"><b style="color:${level.color}">${composite}</b><span>${level.label}</span></div>
+    </div>
+    <div style="flex:1;min-width:240px">
+      <h3 style="font-size:16px;margin-bottom:12px">Score breakdown</h3>
+      <div class="bar-row"><div class="lab">Farm health</div><div class="bar-track"><div class="bar-fill" style="width:${health}%"></div></div><div class="bar-val">${health}</div></div>
+      <div class="bar-row"><div class="lab">Risk (inverted)</div><div class="bar-track"><div class="bar-fill" style="width:${riskScore}%"></div></div><div class="bar-val">${riskScore}</div></div>
+      <div class="bar-row"><div class="lab">Water readiness</div><div class="bar-track"><div class="bar-fill" style="width:${waterScore}%"></div></div><div class="bar-val">${waterScore}</div></div>
+      <div class="bar-row"><div class="lab">Financial outlook</div><div class="bar-track"><div class="bar-fill" style="width:${profitScore}%"></div></div><div class="bar-val">${Math.round(profitScore)}</div></div>
+      <p class="hint" style="margin-top:12px">Composite = 30% health + 25% risk + 20% water readiness + 25% financial outlook, drawn from your latest tool runs (defaults used where a tool hasn't been run yet).</p>
+    </div>
+  </div>
+  <div class="card panel" id="scoreNarrative">${aiLoadingHTML()}</div>`;
+  (async ()=>{
+    try{
+      const sys = `You are AgriTwin's Farm Decision Score module. Reply in ${LANG_NAME[STATE.lang]} in 3-4 sentences, plain text, practical and encouraging tone.`;
+      const usr = `The farmer's composite Farm Decision Score is ${composite}/100 (${level.label}). Sub-scores — health:${health}, risk-readiness:${riskScore}, water-readiness:${waterScore}, financial-outlook:${Math.round(profitScore)}. Give a short, specific recommendation on what to focus on next.`;
+      const text = await callClaude(usr, {system:sys});
+      mount.querySelector('#scoreNarrative').innerHTML = `<h4 style="font-size:13px;color:var(--cyan-300);text-transform:uppercase;margin-bottom:10px">What to focus on next</h4><div class="result-body">${text}</div>`;
+    }catch(e){ mount.querySelector('#scoreNarrative').innerHTML = `<div class="err-msg">Recommendation unavailable right now.</div>`; }
+  })();
+  farm.lastScore = composite; saveFarm(STATE.user.id, farm);
+  logTool(farm, 'score', {composite, level:level.label});
+}
+/* ============================== MARKETPLACE PAGE =========================== */
+function MarketplacePage(u){
+  const listings = getMarket();
+  return `
+  <div class="page-head">
+    <div><h2>${t('marketplace')}</h2><p>Post your harvest for sale or browse what other AgriTwin farmers are selling nearby — direct, no middlemen.</p></div>
+    <button class="btn btn-primary" id="newListingBtn">${t('post')} +</button>
+  </div>
+  <div class="card panel hidden" id="listingForm">
+    <div class="grid-2">
+      <div class="field"><label>Crop</label>
+        <select id="mCrop">${CROPS.map(c=>`<option value="${c.id}">${c.em} ${c[STATE.lang]||c.en}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Quantity (kg)</label><input id="mQty" type="number" min="1" value="500"></div>
+      <div class="field"><label>Price (₹/kg)</label><input id="mPrice" type="number" min="1" value="24"></div>
+      <div class="field"><label>Location</label><input id="mLoc" type="text" placeholder="Karur, TN" value="${u.village||''}"></div>
+      <div class="field"><label>Contact number</label><input id="mContact" type="tel" value="${u.phone||''}"></div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" id="mSubmit">${t('post')}</button>
+      <button class="btn btn-ghost" id="mCancel">${t('cancel')}</button>
+    </div>
+  </div>
+  <div class="market-grid" id="marketGrid" style="margin-top:20px">
+    ${listings.length ? listings.slice().reverse().map(l=>MarketCard(l,u)).join('') : `<div class="empty-state" style="grid-column:1/-1">🛒<p>${t('noListings')}</p></div>`}
+  </div>`;
+}
+function MarketCard(l,u){
+  const crop = CROPS.find(c=>c.id===l.crop) || {em:'🌾', en:l.crop};
+  return `
+  <div class="card mcard">
+    <div style="font-size:26px">${crop.em}</div>
+    <h3 style="font-size:15px;margin:8px 0 2px">${crop[STATE.lang]||crop.en}</h3>
+    <div class="price">₹${l.price}/kg</div>
+    <div class="meta">${l.qty}kg available · ${l.loc||'—'}</div>
+    <div class="seller">Seller: ${l.sellerName} ${l.userId===u.id?'(you)':''}</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      ${l.userId===u.id
+        ? `<button class="btn btn-danger btn-sm" data-del="${l.id}">${t('delete')}</button>`
+        : `<a class="btn btn-soft btn-sm" href="tel:${l.contact}">${t('contactSeller')}</a>`}
+    </div>
+  </div>`;
+}
+function wireMarketplace(){
+  const u = STATE.user;
+  const formBox = document.getElementById('listingForm');
+  document.getElementById('newListingBtn').onclick = ()=> formBox.classList.toggle('hidden');
+  document.getElementById('mCancel').onclick = ()=> formBox.classList.add('hidden');
+  document.getElementById('mSubmit').onclick = ()=>{
+    const crop = document.getElementById('mCrop').value;
+    const qty = +document.getElementById('mQty').value||0;
+    const price = +document.getElementById('mPrice').value||0;
+    const loc = document.getElementById('mLoc').value.trim();
+    const contact = document.getElementById('mContact').value.trim();
+    if(!qty || !price){ toast('Enter a valid quantity and price.', true); return; }
+    const listings = getMarket();
+    const listing = {id:uid(), userId:u.id, sellerName:u.name, crop, qty, price, loc, contact, at:Date.now()};
+    listings.push(listing); setMarket(listings);
+    gsheetSync('Marketplace', {seller:u.name, crop, qty, price, loc, contact, at:new Date().toISOString()});
+    toast('Listing posted!');
+    render();
+  };
+  document.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.onclick = ()=>{
+      let listings = getMarket();
+      listings = listings.filter(l=>l.id!==btn.dataset.del);
+      setMarket(listings); toast('Listing removed'); render();
+    };
+  });
+}
+
+/* ================================ SETTINGS PAGE ============================= */
+function SettingsPage(u){
+  const settings = getSettings();
+  return `
+  <div class="page-head"><div><h2>${t('settings')}</h2><p>Manage your profile, language and data sync.</p></div></div>
+
+  <div class="card panel">
+    <h3 style="font-size:15px;margin-bottom:14px">${t('profile')}</h3>
+    <div class="kv-row"><div><div class="k">Name</div><div class="d">${u.name}</div></div></div>
+    <div class="kv-row"><div><div class="k">Email</div><div class="d">${u.email}</div></div></div>
+    <div class="kv-row"><div><div class="k">Phone</div><div class="d">${u.phone||'—'}</div></div></div>
+    <div class="kv-row"><div><div class="k">Village</div><div class="d">${u.village||'—'}</div></div></div>
+    <div class="kv-row"><div><div class="k">Farm size</div><div class="d">${u.size||1} acres</div></div></div>
+  </div>
+
+  <div class="card panel">
+    <h3 style="font-size:15px;margin-bottom:14px">${t('language')}</h3>
+    <div class="chip-select">
+      <div class="chip-opt ${STATE.lang==='en'?'active':''}" data-l="en">English</div>
+      <div class="chip-opt ${STATE.lang==='ta'?'active':''}" data-l="ta">தமிழ் (Tamil)</div>
+      <div class="chip-opt ${STATE.lang==='ml'?'active':''}" data-l="ml">മലയാളം (Malayalam)</div>
+    </div>
+  </div>
+
+  <div class="card panel">
+    <h3 style="font-size:15px;margin-bottom:6px">Database — Google Sheets sync</h3>
+    <p class="hint" style="margin-bottom:14px">${t('gsheetsHint')}</p>
+    <div class="field"><label>${t('gsheetsUrl')}</label><input id="gsUrl" type="text" placeholder="https://script.google.com/macros/s/…/exec" value="${settings.gsheetsUrl||''}"></div>
+    <button class="btn btn-primary btn-sm" id="gsSave">${t('save')}</button>
+  </div>
+
+  <div class="card panel">
+    <h3 style="font-size:15px;margin-bottom:14px;color:var(--red-400)">${t('dangerZone')}</h3>
+    <button class="btn btn-danger btn-sm" id="clearDataBtn">${t('clearData')}</button>
+  </div>`;
+}
+function wireSettings(){
+  document.querySelectorAll('#app .chip-opt[data-l]').forEach(c=> c.onclick = ()=> setLang(c.dataset.l));
+  document.getElementById('gsSave').onclick = ()=>{
+    const url = document.getElementById('gsUrl').value.trim();
+    setSettings({gsheetsUrl:url});
+    toast('Settings saved.');
+  };
+  document.getElementById('clearDataBtn').onclick = ()=>{
+    if(confirm('This clears all AgriTwin data stored in this browser. Continue?')){
+      localStorage.clear(); toast('Local data cleared.'); go('#/'); location.reload();
+    }
+  };
+}
+/* ================================== BOOT ==================================== */
+(function boot(){
+  if(!location.hash){
+    location.hash = currentSession() ? '#/dashboard' : '#/';
+  }
+  STATE.route = location.hash;
+  render();
+})();
+
+</script>
+</body>
+</html>
